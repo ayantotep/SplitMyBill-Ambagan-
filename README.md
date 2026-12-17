@@ -13,12 +13,13 @@ Kanya-kanyang ambag, walang gulo. Track and split bills during outings — offli
 
 ## Languages
 English is the default. Tap **🌐** on the home screen to switch; the choice is remembered on the device.
-Included: English (`en`), Taglish (`tl`).
+Included: English (`en`), Taglish (`tl`, English with Filipino in parentheses), Filipino (`fil`), Español (`es`), Português (`pt`), Français (`fr`), Deutsch (`de`), Bahasa Indonesia (`id`), Tiếng Việt (`vi`), 中文 (`zh`), 日本語 (`ja`), 한국어 (`ko`).
+The translations other than English and Taglish were written by AI. Have a native speaker check them before a public release.
 
 To add a language (e.g. Cebuano):
 1. Copy `src/i18n/en.ts` to `src/i18n/ceb.ts`, rename `en` to `ceb`, type it as `Strings`, and translate the text.
-2. Add `{ code: 'ceb', name: 'Cebuano', strings: ceb }` to `LANGUAGES` in `src/i18n/index.tsx`.
-3. Run `npm run typecheck`. It reports any text you missed.
+2. Add `{ code: 'ceb', name: 'Sinugbuanon', english: 'Cebuano', strings: ceb }` to `LANGUAGES` in `src/i18n/index.tsx`, and add it to the list in `__tests__/languages.test.ts`.
+3. Run `npm run typecheck` and `npm test`. They report any text you missed or left empty.
 
 PDF and Excel exports use the chosen language too.
 
