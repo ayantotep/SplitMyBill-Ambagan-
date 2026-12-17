@@ -5,6 +5,7 @@ export const de: Strings = {
   common: { back: 'zurück', save: 'Speichern', cancel: 'Abbrechen', delete: 'Löschen', edit: 'bearbeiten', remove: 'entfernen', add: 'Hinzufügen', undo: 'rückgängig', total: 'GESAMT' },
   language: { title: 'Sprache', help: 'Wähle die Sprache für Schaltflächen und Meldungen. Deine Gruppen und Beträge bleiben gleich.' },
   modes: { equal: 'Gleich', exact: 'Genau', percent: '%', shares: 'Anteile', itemized: 'Nach Posten' },
+  categories: { title: 'Welche Art?', food: 'Essen', drinks: 'Getränke', coffee: 'Kaffee', transport: 'Transport', stay: 'Unterkunft', groceries: 'Einkauf', fun: 'Freizeit', shopping: 'Shopping', other: 'Sonstiges' },
   home: {
     newGroup: '+ Neuer Ausflug',
     emptyTitle: 'Noch keine Ausflüge.',

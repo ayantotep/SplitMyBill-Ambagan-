@@ -5,6 +5,7 @@ export const fil: Strings = {
   common: { back: 'balik', save: 'I-save', cancel: 'Huwag na', delete: 'Burahin', edit: 'i-edit', remove: 'tanggalin', add: 'Idagdag', undo: 'ibalik', total: 'KABUUAN' },
   language: { title: 'Wika', help: 'Piliin ang wika ng mga button at mensahe. Walang magbabago sa mga lakad at halaga mo.' },
   modes: { equal: 'Pantay', exact: 'Eksakto', percent: '%', shares: 'Hati', itemized: 'Kada item' },
+  categories: { title: 'Anong klase?', food: 'Kain', drinks: 'Inom', coffee: 'Kape', transport: 'Pamasahe', stay: 'Tulugan', groceries: 'Grocery', fun: 'Gala', shopping: 'Pamimili', other: 'Iba pa' },
   home: {
     newGroup: '+ Bagong lakad',
     emptyTitle: 'Wala pang lakad.',

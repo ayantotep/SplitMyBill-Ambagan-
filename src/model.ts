@@ -1,4 +1,5 @@
 // Data model. All money is stored as integer cents to avoid rounding drift.
+import { guessCategory, type Category } from './categories';
 
 export type SplitMode = 'equal' | 'exact' | 'percent' | 'shares' | 'itemized';
 
@@ -29,7 +30,10 @@ export interface Expense {
   servicePct: number;
   tip: number; // cents
   note?: string;
+  category?: Category; // missing on older expenses: guessed from the title
 }
+
+export const categoryOf = (e: Pick<Expense, 'category' | 'title'>): Category => e.category ?? guessCategory(e.title);
 
 export interface Payment {
   id: string;

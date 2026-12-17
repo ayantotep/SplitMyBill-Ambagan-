@@ -5,6 +5,7 @@ export const th: Strings = {
   common: { back: 'กลับ', save: 'บันทึก', cancel: 'ยกเลิก', delete: 'ลบ', edit: 'แก้ไข', remove: 'เอาออก', add: 'เพิ่ม', undo: 'เลิกทำ', total: 'รวม' },
   language: { title: 'ภาษา', help: 'เลือกภาษาสำหรับปุ่มและข้อความ กลุ่มและยอดเงินของคุณจะยังเหมือนเดิม' },
   modes: { equal: 'หารเท่ากัน', exact: 'ระบุยอด', percent: '%', shares: 'ส่วนแบ่ง', itemized: 'ตามรายการ' },
+  categories: { title: 'ประเภทไหน?', food: 'อาหาร', drinks: 'เครื่องดื่ม', coffee: 'กาแฟ', transport: 'เดินทาง', stay: 'ที่พัก', groceries: 'ของชำ', fun: 'เที่ยวเล่น', shopping: 'ช้อปปิ้ง', other: 'อื่นๆ' },
   home: {
     newGroup: '+ ทริปใหม่',
     emptyTitle: 'ยังไม่มีทริป',

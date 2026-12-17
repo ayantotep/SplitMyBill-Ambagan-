@@ -5,6 +5,7 @@ export const pt: Strings = {
   common: { back: 'voltar', save: 'Salvar', cancel: 'Cancelar', delete: 'Excluir', edit: 'editar', remove: 'remover', add: 'Adicionar', undo: 'desfazer', total: 'TOTAL' },
   language: { title: 'Idioma', help: 'Escolha o idioma dos botões e mensagens. Seus grupos e valores continuam iguais.' },
   modes: { equal: 'Igual', exact: 'Exato', percent: '%', shares: 'Partes', itemized: 'Por item' },
+  categories: { title: 'Que tipo?', food: 'Comida', drinks: 'Bebidas', coffee: 'Café', transport: 'Transporte', stay: 'Hospedagem', groceries: 'Mercado', fun: 'Lazer', shopping: 'Compras', other: 'Outro' },
   home: {
     newGroup: '+ Novo rolê',
     emptyTitle: 'Nenhum rolê ainda.',

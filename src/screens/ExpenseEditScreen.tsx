@@ -5,7 +5,8 @@ import { formatMoney, fromCents, newId, toCents, today, type Expense, type Split
 import { itemizedTotal, shares, splitError } from '../split';
 import { useT } from '../i18n';
 import { useStore } from '../store';
-import { Avatar, Button, Chip, Dashes, Field, Line, Muted, Receipt, Row, Screen, Section, Segmented, T, Wrap, confirm, inkFor, s } from '../ui';
+import { CATEGORIES, guessCategory, type Category } from '../categories';
+import { Avatar, Button, Chip, Dashes, Doodle, Field, Line, Muted, Receipt, Row, Screen, Section, Segmented, Squish, T, Wrap, colors, confirm, inkFor, s } from '../ui';
 
 interface ItemDraft {
   id: string;
@@ -29,6 +30,9 @@ export function ExpenseEditScreen({ nav, groupId, expenseId }: { nav: Nav; group
   const allIds = g.members.map((m) => m.id);
 
   const [title, setTitle] = useState(ex?.title ?? '');
+  // Undefined until the person picks one: until then it follows the title ("Bar tab" → drinks).
+  const [pickedCategory, setCategory] = useState<Category | undefined>(ex?.category);
+  const category = pickedCategory ?? guessCategory(title);
   const [amount, setAmount] = useState(ex ? fromCents(ex.amount) : '');
   const [currency, setCurrency] = useState(ex?.currency ?? g.homeCurrency);
   const [rate, setRate] = useState(ex && g.rates[ex.currency] ? String(g.rates[ex.currency]) : '');
@@ -76,6 +80,7 @@ export function ExpenseEditScreen({ nav, groupId, expenseId }: { nav: Nav; group
     taxPct: mode === 'itemized' ? taxPct : 0,
     servicePct: mode === 'itemized' ? servicePct : 0,
     tip: mode === 'itemized' ? tipCents : 0,
+    category,
   };
 
   const rateNum = num(rate);
@@ -144,6 +149,21 @@ export function ExpenseEditScreen({ nav, groupId, expenseId }: { nav: Nav; group
           <Field label={t.expense.rate(code, g.homeCurrency)} value={rate} onChangeText={setRate} keyboardType="decimal-pad" placeholder={t.expense.ratePlaceholder} />
         ) : null}
       </Receipt>
+
+      <Section title={t.categories.title} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {CATEGORIES.map((c) => {
+          const on = c === category;
+          return (
+            <Squish key={c} onPress={() => setCategory(c)} label={t.categories[c]}>
+              <View style={{ width: 74, alignItems: 'center', paddingVertical: 6, borderRadius: 10, borderWidth: 2, borderColor: on ? colors.ink : 'transparent', backgroundColor: on ? colors.paper : 'transparent', transform: [{ rotate: on ? '-3deg' : '0deg' }] }}>
+                <View style={{ opacity: on ? 1 : 0.45 }}><Doodle category={c} size={on ? 40 : 34} /></View>
+                <T style={{ fontSize: 13, textAlign: 'center', color: on ? colors.ink : colors.faint }} numberOfLines={2}>{t.categories[c]}</T>
+              </View>
+            </Squish>
+          );
+        })}
+      </View>
 
       <Section title={t.expense.whoPaid} />
       <Wrap>

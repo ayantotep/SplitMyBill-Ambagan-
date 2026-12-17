@@ -5,6 +5,7 @@ export const id: Strings = {
   common: { back: 'kembali', save: 'Simpan', cancel: 'Batal', delete: 'Hapus', edit: 'ubah', remove: 'hapus', add: 'Tambah', undo: 'urungkan', total: 'TOTAL' },
   language: { title: 'Bahasa', help: 'Pilih bahasa untuk tombol dan pesan. Grup dan jumlah uangmu tidak berubah.' },
   modes: { equal: 'Rata', exact: 'Pas', percent: '%', shares: 'Bagian', itemized: 'Per item' },
+  categories: { title: 'Jenis apa?', food: 'Makan', drinks: 'Minum', coffee: 'Kopi', transport: 'Transport', stay: 'Penginapan', groceries: 'Belanjaan', fun: 'Hiburan', shopping: 'Belanja', other: 'Lainnya' },
   home: {
     newGroup: '+ Acara baru',
     emptyTitle: 'Belum ada acara.',

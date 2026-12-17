@@ -5,6 +5,7 @@ export const zh: Strings = {
   common: { back: '返回', save: '保存', cancel: '取消', delete: '删除', edit: '编辑', remove: '移除', add: '添加', undo: '撤销', total: '合计' },
   language: { title: '语言', help: '选择按钮和提示的语言。你的活动和金额不会改变。' },
   modes: { equal: '平分', exact: '指定金额', percent: '%', shares: '份数', itemized: '按项目' },
+  categories: { title: '什么类型？', food: '餐饮', drinks: '饮品', coffee: '咖啡', transport: '交通', stay: '住宿', groceries: '超市', fun: '娱乐', shopping: '购物', other: '其他' },
   home: {
     newGroup: '+ 新活动',
     emptyTitle: '还没有活动。',

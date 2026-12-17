@@ -19,6 +19,7 @@ export const tl: Strings = {
     help: 'Choose the language for buttons and messages. (Piliin ang wika ng mga button at mensahe.) Your outings and amounts stay the same. (Walang magbabago sa mga lakad at halaga mo.)',
   },
   modes: { equal: 'Equal (Pantay)', exact: 'Exact (Eksakto)', percent: '%', shares: 'Shares', itemized: 'By item (Kada item)' },
+  categories: { title: 'What kind? (Anong klase?)', food: 'Food (Kain)', drinks: 'Drinks (Inom)', coffee: 'Coffee (Kape)', transport: 'Transport (Pamasahe)', stay: 'Stay (Tulugan)', groceries: 'Groceries', fun: 'Fun (Gala)', shopping: 'Shopping', other: 'Other (Iba pa)' },
   home: {
     newGroup: '+ New outing (Bagong lakad)',
     emptyTitle: 'No outings yet. (Wala pang lakad.)',

@@ -10,6 +10,9 @@ Kanya-kanyang ambag, walang gulo. Track and split bills during outings — offli
 - **Simplified settle-up**: fewest payments to clear all debts, with *Mark paid* / *Undo*
 - **Export** a PDF summary or an Excel workbook and share it from the phone
 - All data stays on the device
+- Hand-drawn **category doodles** (food, drinks, coffee, transport, stay, groceries, fun, shopping); the category is guessed from the title and can be changed
+
+Step-by-step GitHub and Google Play instructions: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Languages
 English is the default. Tap **🌐** on the home screen to switch; the choice is remembered on the device.

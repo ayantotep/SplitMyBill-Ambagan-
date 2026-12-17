@@ -5,6 +5,7 @@ export const ko: Strings = {
   common: { back: '뒤로', save: '저장', cancel: '취소', delete: '삭제', edit: '편집', remove: '빼기', add: '추가', undo: '되돌리기', total: '합계' },
   language: { title: '언어', help: '버튼과 메시지에 쓸 언어를 고르세요. 모임과 금액은 그대로예요.' },
   modes: { equal: '균등', exact: '금액 지정', percent: '%', shares: '비율', itemized: '항목별' },
+  categories: { title: '어떤 종류?', food: '식사', drinks: '술·음료', coffee: '커피', transport: '교통', stay: '숙소', groceries: '장보기', fun: '놀거리', shopping: '쇼핑', other: '기타' },
   home: {
     newGroup: '+ 새 모임',
     emptyTitle: '아직 모임이 없어요.',

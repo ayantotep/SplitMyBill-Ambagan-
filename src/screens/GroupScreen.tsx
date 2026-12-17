@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import type { Nav } from '../../App';
 import { exportExcel, exportPdf } from '../export';
 import { useT, type Strings } from '../i18n';
-import { formatMoney, memberName, newId, today, type Expense, type Group } from '../model';
+import { categoryOf, formatMoney, memberName, newId, today, type Expense, type Group } from '../model';
 import { groupStats, settleUp } from '../split';
 import { useStore } from '../store';
-import { Avatar, Button, Dashes, Line, Muted, Receipt, Row, Screen, Section, Segmented, PaidStamp, Squish, Stamp, T, colors, confirm, inkFor, notify } from '../ui';
+import { Avatar, Button, Dashes, Doodle, Line, Muted, Receipt, Row, Screen, Section, Segmented, PaidStamp, Squish, Stamp, T, colors, confirm, inkFor, notify } from '../ui';
 
 function splitLabel(e: Expense, g: Group, t: Strings): string {
   const n =
@@ -85,8 +85,13 @@ export function GroupScreen({ nav, groupId }: { nav: Nav; groupId: string }) {
             <View key={e.id}>
               {i ? <Dashes /> : null}
               <Squish onPress={() => nav.push({ name: 'expenseEdit', groupId: g.id, expenseId: e.id })} label={e.title}>
-                <Line label={e.title} amount={formatMoney(e.amount, e.currency)} bold />
-                <Muted style={{ fontSize: 15 }}>{e.date} · {splitLabel(e, g, t)}</Muted>
+                <Row style={{ alignItems: 'flex-start' }}>
+                  <View style={{ transform: [{ rotate: i % 2 ? '6deg' : '-6deg' }] }}><Doodle category={categoryOf(e)} size={38} /></View>
+                  <View style={{ flex: 1 }}>
+                    <Line label={e.title} amount={formatMoney(e.amount, e.currency)} bold />
+                    <Muted style={{ fontSize: 15 }}>{e.date} · {splitLabel(e, g, t)}</Muted>
+                  </View>
+                </Row>
               </Squish>
             </View>
           ))}

@@ -5,6 +5,7 @@ export const ja: Strings = {
   common: { back: '戻る', save: '保存', cancel: 'キャンセル', delete: '削除', edit: '編集', remove: '外す', add: '追加', undo: '元に戻す', total: '合計' },
   language: { title: '言語', help: 'ボタンやメッセージの言語を選んでください。グループや金額は変わりません。' },
   modes: { equal: '均等', exact: '金額指定', percent: '%', shares: '比率', itemized: '品目ごと' },
+  categories: { title: '種類は？', food: '食事', drinks: '飲み物', coffee: 'カフェ', transport: '交通', stay: '宿泊', groceries: '買い出し', fun: '遊び', shopping: 'ショッピング', other: 'その他' },
   home: {
     newGroup: '+ 新しいおでかけ',
     emptyTitle: 'まだおでかけがありません。',

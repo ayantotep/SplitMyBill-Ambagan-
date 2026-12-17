@@ -6,7 +6,8 @@ import { Platform } from 'react-native';
 import * as XLSX from 'xlsx';
 import { en, type Strings } from './i18n/en';
 import { thumbsUpSvg } from './logo';
-import { formatMoney, memberName, type Group } from './model';
+import { doodleSvg } from './categories';
+import { categoryOf, formatMoney, memberName, type Group } from './model';
 import { groupStats, rateFor, settleUp, shares } from './split';
 
 const fileBase = (g: Group) => (g.name.replace(/[^\w\- ]+/g, '').trim() || 'group').replace(/\s+/g, '-');
@@ -43,7 +44,7 @@ export function summaryHtml(g: Group, t: Strings = en): string {
       const split = Object.entries(shares(e))
         .map(([id, c]) => `${name(id)} ${esc(formatMoney(c, e.currency))}`)
         .join(', ');
-      return `<tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td>${name(e.paidBy)}</td>
+      return `<tr><td>${esc(e.date)}</td><td><span class="dd">${doodleSvg(categoryOf(e))}</span>${esc(e.title)}</td><td>${name(e.paidBy)}</td>
         <td class="n">${esc(formatMoney(e.amount, e.currency))}</td><td>${esc(t.modes[e.mode])}: ${split}</td></tr>`;
     })
     .join('');
@@ -72,6 +73,7 @@ export function summaryHtml(g: Group, t: Strings = en): string {
     .paid small{font-size:6px;letter-spacing:1px;font-weight:bold}
     .paid b{color:#D7263D;font-size:10px;letter-spacing:1px}
     .paid svg{width:14px;height:14px}
+    .dd svg{width:18px;height:18px;vertical-align:middle;margin-right:5px}
     mark{background:#FFE45C;color:inherit;padding:0 4px}
   </style></head><body><div class="paper">
   <div class="brand">* AMBAGAN *</div>

@@ -2,10 +2,10 @@ import React from 'react';
 import { View } from 'react-native';
 import type { Nav } from '../../App';
 import { useLanguage } from '../i18n';
-import { formatMoney } from '../model';
+import { categoryOf, formatMoney } from '../model';
 import { groupStats, settleUp } from '../split';
 import { useStore } from '../store';
-import { Avatar, Button, Logo, Muted, Receipt, Row, Screen, Squish, Stamp, T, s } from '../ui';
+import { Avatar, Button, Doodle, Logo, Muted, Receipt, Row, Screen, Squish, Stamp, T, s } from '../ui';
 
 const tilts = [-1.2, 0.8, -0.4, 1.3, -0.9];
 
@@ -45,6 +45,12 @@ export function HomeScreen({ nav }: { nav: Nav }) {
                 </View>
               ))}
               {g.members.length > 7 ? <Muted style={{ marginLeft: 6 }}>+{g.members.length - 7}</Muted> : null}
+              <View style={{ flex: 1 }} />
+              {[...new Set(g.expenses.map(categoryOf))].slice(0, 4).map((c, j) => (
+                <View key={c} style={{ marginLeft: j ? -4 : 0, transform: [{ rotate: `${j % 2 ? 8 : -8}deg` }] }}>
+                  <Doodle category={c} size={30} />
+                </View>
+              ))}
             </Row>
             <Row>
               <Muted style={{ flex: 1 }}>{t.home.expenseCount(g.expenses.length)}</Muted>

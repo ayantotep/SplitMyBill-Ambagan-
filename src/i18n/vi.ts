@@ -5,6 +5,7 @@ export const vi: Strings = {
   common: { back: 'quay lại', save: 'Lưu', cancel: 'Hủy', delete: 'Xóa', edit: 'sửa', remove: 'bỏ', add: 'Thêm', undo: 'hoàn tác', total: 'TỔNG' },
   language: { title: 'Ngôn ngữ', help: 'Chọn ngôn ngữ cho nút và thông báo. Nhóm và số tiền của bạn vẫn giữ nguyên.' },
   modes: { equal: 'Chia đều', exact: 'Chính xác', percent: '%', shares: 'Phần', itemized: 'Theo món' },
+  categories: { title: 'Loại gì?', food: 'Đồ ăn', drinks: 'Đồ uống', coffee: 'Cà phê', transport: 'Đi lại', stay: 'Chỗ ở', groceries: 'Đi chợ', fun: 'Vui chơi', shopping: 'Mua sắm', other: 'Khác' },
   home: {
     newGroup: '+ Chuyến đi mới',
     emptyTitle: 'Chưa có chuyến đi nào.',

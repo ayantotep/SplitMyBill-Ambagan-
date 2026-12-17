@@ -5,6 +5,7 @@ export const hi: Strings = {
   common: { back: 'वापस', save: 'सहेजें', cancel: 'रद्द करें', delete: 'हटाएँ', edit: 'बदलें', remove: 'हटाएँ', add: 'जोड़ें', undo: 'पूर्ववत करें', total: 'कुल' },
   language: { title: 'भाषा', help: 'बटन और संदेशों की भाषा चुनें। आपके ग्रुप और रकम वैसे ही रहेंगे।' },
   modes: { equal: 'बराबर', exact: 'तय रकम', percent: '%', shares: 'हिस्से', itemized: 'आइटम के हिसाब से' },
+  categories: { title: 'किस तरह का?', food: 'खाना', drinks: 'ड्रिंक्स', coffee: 'कॉफ़ी', transport: 'सफ़र', stay: 'ठहरना', groceries: 'राशन', fun: 'मौज-मस्ती', shopping: 'शॉपिंग', other: 'अन्य' },
   home: {
     newGroup: '+ नई आउटिंग',
     emptyTitle: 'अभी कोई आउटिंग नहीं।',

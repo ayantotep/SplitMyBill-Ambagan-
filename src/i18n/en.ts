@@ -20,6 +20,7 @@ export const en = {
     help: 'Choose the language for buttons and messages. Your groups and amounts stay the same.',
   },
   modes: { equal: 'Equal', exact: 'Exact', percent: '%', shares: 'Shares', itemized: 'By item' },
+  categories: { title: 'What kind?', food: 'Food', drinks: 'Drinks', coffee: 'Coffee', transport: 'Transport', stay: 'Stay', groceries: 'Groceries', fun: 'Fun', shopping: 'Shopping', other: 'Other' },
   home: {
     newGroup: '+ New outing',
     emptyTitle: 'No outings yet.',

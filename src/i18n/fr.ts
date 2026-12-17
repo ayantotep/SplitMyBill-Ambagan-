@@ -5,6 +5,7 @@ export const fr: Strings = {
   common: { back: 'retour', save: 'Enregistrer', cancel: 'Annuler', delete: 'Supprimer', edit: 'modifier', remove: 'retirer', add: 'Ajouter', undo: 'annuler', total: 'TOTAL' },
   language: { title: 'Langue', help: 'Choisissez la langue des boutons et des messages. Vos groupes et montants ne changent pas.' },
   modes: { equal: 'Égal', exact: 'Exact', percent: '%', shares: 'Parts', itemized: 'Par article' },
+  categories: { title: 'Quel type ?', food: 'Repas', drinks: 'Boissons', coffee: 'Café', transport: 'Transport', stay: 'Logement', groceries: 'Courses', fun: 'Loisirs', shopping: 'Shopping', other: 'Autre' },
   home: {
     newGroup: '+ Nouvelle sortie',
     emptyTitle: 'Aucune sortie pour l’instant.',

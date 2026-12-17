@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { useT } from './i18n';
 import { BRAND, logoSvg, thumbsUpSvg } from './logo';
+import { doodleSvg, type Category } from './categories';
 
 export const colors = {
   desk: '#EEE8DA', // the table the receipts lie on
@@ -202,6 +203,11 @@ export function Avatar({ name, index, size = 30 }: { name: string; index: number
   );
 }
 export const inkFor = (index: number) => avatarInks[index % avatarInks.length];
+
+/** Hand-drawn category doodle (dinner, drinks, ...). */
+export const Doodle = ({ category, size = 36 }: { category: Category; size?: number }) => (
+  <SvgXml xml={doodleSvg(category)} width={size} height={size} />
+);
 
 /** Drops a stamp onto the page with a bounce (and a success buzz on phones). */
 function useSlam(slam?: boolean) {

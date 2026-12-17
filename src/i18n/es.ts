@@ -5,6 +5,7 @@ export const es: Strings = {
   common: { back: 'atrás', save: 'Guardar', cancel: 'Cancelar', delete: 'Eliminar', edit: 'editar', remove: 'quitar', add: 'Añadir', undo: 'deshacer', total: 'TOTAL' },
   language: { title: 'Idioma', help: 'Elige el idioma de los botones y mensajes. Tus grupos e importes no cambian.' },
   modes: { equal: 'Igual', exact: 'Exacto', percent: '%', shares: 'Partes', itemized: 'Por artículo' },
+  categories: { title: '¿De qué tipo?', food: 'Comida', drinks: 'Bebidas', coffee: 'Café', transport: 'Transporte', stay: 'Alojamiento', groceries: 'Súper', fun: 'Ocio', shopping: 'Compras', other: 'Otro' },
   home: {
     newGroup: '+ Nueva salida',
     emptyTitle: 'Aún no hay salidas.',
