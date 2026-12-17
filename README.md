@@ -52,6 +52,17 @@ eas build --platform ios       # needs an Apple Developer account ($99/yr) to in
 ```
 Google Play needs a one-time $25 developer account.
 
+## Pricing plan
+- **Free:** the core app — outings, all split types, settle-up, every language.
+- **Ambagan Plus:** a one-time purchase, no subscription.
+  - Philippines: **₱120**
+  - Other countries: about **US$3** (the store's $2.99 price point, with local equivalents)
+- Set this in the stores as a "non-consumable" in-app purchase with per-country prices.
+  - Google Play accepts any price.
+  - Apple uses fixed price points, so pick the one closest to ₱120.
+- Not built yet: the Plus features and the purchase code still need adding. That needs a Google Play developer account (one-time US$25) and/or an Apple account (US$99/year).
+- Revisit a subscription only if syncing between friends' phones is added.
+
 ## Code map
 | Path | What |
 |---|---|
