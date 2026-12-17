@@ -1,6 +1,6 @@
-# BillSplit
+# Ambagan
 
-Track and split bills during outings — offline, no sign-up. One codebase for **Android, iOS and web** (Expo / React Native + TypeScript).
+Kanya-kanyang ambag, walang gulo. Track and split bills during outings — offline, no sign-up. One codebase for **Android, iOS and web** (Expo / React Native + TypeScript).
 
 ## Features
 - Groups for each outing, with the people in it
@@ -22,10 +22,10 @@ Track and split bills during outings — offline, no sign-up. One codebase for *
    ```
 
 ## Put it on GitHub
-1. Create an empty repository on github.com (no README), e.g. `billsplit`.
+1. Create an empty repository on github.com (no README), e.g. `ambagan`.
 2. In this folder:
    ```
-   git remote add origin https://github.com/<your-username>/billsplit.git
+   git remote add origin https://github.com/<your-username>/ambagan.git
    git push -u origin main
    ```
 
@@ -47,6 +47,8 @@ Google Play needs a one-time $25 developer account.
 | `src/model.ts` | Data types and money helpers (amounts are integer cents) |
 | `src/store.tsx` | Offline storage on the device |
 | `src/export.ts` | PDF and Excel export |
+| `src/logo.ts` | The logo (receipt torn into 3 strips). `node scripts/make-icons.ts` regenerates the app icons |
+| `src/ui.tsx` | Receipt-doodle UI kit: receipts, stamps, highlighter chips |
 | `src/screens/` | Home, group, group edit, expense edit screens |
 | `__tests__/` | Tests (`npm test`) |
 

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import type { Nav } from '../../App';
 import { formatMoney, fromCents, newId, toCents, today, type Expense, type SplitMode } from '../model';
 import { itemizedTotal, shares, splitError } from '../split';
 import { useStore } from '../store';
-import { Button, Card, Chip, Field, Muted, Row, Screen, Section, Segmented, Wrap, colors, confirm, s } from '../ui';
+import { Avatar, Button, Chip, Dashes, Field, Line, Muted, Receipt, Row, Screen, Section, Segmented, T, Wrap, confirm, inkFor, s } from '../ui';
 
 interface ItemDraft {
   id: string;
@@ -14,12 +14,18 @@ interface ItemDraft {
 }
 
 const MODES: { value: SplitMode; label: string }[] = [
-  { value: 'equal', label: 'Equal' },
-  { value: 'exact', label: 'Exact' },
+  { value: 'equal', label: 'Pantay' },
+  { value: 'exact', label: 'Eksakto' },
   { value: 'percent', label: '%' },
   { value: 'shares', label: 'Shares' },
-  { value: 'itemized', label: 'Items' },
+  { value: 'itemized', label: 'Per item' },
 ];
+
+const MODE_HINT: Partial<Record<SplitMode, string>> = {
+  exact: 'Ilagay kung magkano ang sa bawat isa.',
+  percent: 'Dapat 100% ang total.',
+  shares: 'hal. 2 para sa doble ang kain. Iwanang blangko kung hindi kasali.',
+};
 
 const num = (t: string) => {
   const n = Number(t.replace(/,/g, ''));
@@ -85,10 +91,11 @@ export function ExpenseEditScreen({ nav, groupId, expenseId }: { nav: Nav; group
   const rateNum = num(rate);
   const error =
     splitError(expense) ??
-    (!/^[A-Z]{3}$/.test(code) ? 'Currency must be a 3-letter code.' : null) ??
-    (!/^\d{4}-\d{2}-\d{2}$/.test(date) ? 'Date must look like 2026-12-31.' : null) ??
-    (foreign && !(rateNum > 0) ? `Enter the exchange rate for ${code}.` : null);
+    (!/^[A-Z]{3}$/.test(code) ? '3 letra ang currency code.' : null) ??
+    (!/^\d{4}-\d{2}-\d{2}$/.test(date) ? 'Ganito ang petsa: 2026-12-31.' : null) ??
+    (foreign && !(rateNum > 0) ? `Ilagay ang palitan ng ${code}.` : null);
   const preview = error ? {} : shares(expense);
+  const money = (c: number) => formatMoney(c, /^[A-Z]{3}$/.test(code) ? code : g.homeCurrency);
 
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -103,7 +110,7 @@ export function ExpenseEditScreen({ nav, groupId, expenseId }: { nav: Nav; group
   };
 
   const remove = async () => {
-    if (!ex || !(await confirm('Delete expense?', `"${ex.title}" will be removed.`))) return;
+    if (!ex || !(await confirm('Burahin ang gastos?', `Mabubura ang "${ex.title}".`))) return;
     updateGroup(g.id, (x) => ({ ...x, expenses: x.expenses.filter((e) => e.id !== ex.id) }));
     nav.back();
   };
@@ -112,133 +119,134 @@ export function ExpenseEditScreen({ nav, groupId, expenseId }: { nav: Nav; group
 
   return (
     <Screen
-      title={ex ? 'Edit expense' : 'Add expense'}
+      title={ex ? 'I-edit ang gastos' : 'Bagong gastos'}
       onBack={nav.back}
       footer={
         <>
-          {error ? <Text style={s.error}>{error}</Text> : null}
-          <Button label="Save" onPress={save} disabled={!!error} />
+          {error ? <T style={s.error}>{error}</T> : null}
+          <Button label="I-save" onPress={save} disabled={!!error} />
         </>
       }
     >
-      <Field label="Description" value={title} onChangeText={setTitle} placeholder="e.g. Dinner at Mesa" />
-
-      <Row style={{ alignItems: 'flex-start' }}>
-        {mode !== 'itemized' ? (
-          <View style={{ flex: 2 }}>
-            <Field label="Amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00" />
+      <Receipt>
+        <Field label="Para saan?" value={title} onChangeText={setTitle} placeholder="hal. Samgyup sa Kapitolyo" />
+        <Row style={{ alignItems: 'flex-start' }}>
+          {mode !== 'itemized' ? (
+            <View style={{ flex: 2 }}>
+              <Field label="Magkano?" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00" />
+            </View>
+          ) : null}
+          <View style={{ flex: 1 }}>
+            <Field label="Currency" value={currency} onChangeText={setCurrency} autoCapitalize="characters" maxLength={3} />
           </View>
+          <View style={{ flex: 2 }}>
+            <Field label="Kailan?" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
+          </View>
+        </Row>
+        {knownCurrencies.length > 1 ? (
+          <Wrap>
+            {knownCurrencies.map((c) => (
+              <Chip key={c} label={c} selected={code === c} onPress={() => { setCurrency(c); setRate(g.rates[c] ? String(g.rates[c]) : ''); }} />
+            ))}
+          </Wrap>
         ) : null}
-        <View style={{ flex: 1 }}>
-          <Field label="Currency" value={currency} onChangeText={setCurrency} autoCapitalize="characters" maxLength={3} />
-        </View>
-        <View style={{ flex: 2 }}>
-          <Field label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-        </View>
-      </Row>
-      {knownCurrencies.length > 1 ? (
-        <Wrap>
-          {knownCurrencies.map((c) => (
-            <Chip key={c} label={c} selected={code === c} onPress={() => { setCurrency(c); setRate(g.rates[c] ? String(g.rates[c]) : ''); }} />
-          ))}
-        </Wrap>
-      ) : null}
-      {foreign ? (
-        <Field label={`Exchange rate: 1 ${code} = ? ${g.homeCurrency}`} value={rate} onChangeText={setRate} keyboardType="decimal-pad" placeholder="e.g. 56.20" />
-      ) : null}
+        {foreign ? (
+          <Field label={`Palitan: 1 ${code} = ? ${g.homeCurrency}`} value={rate} onChangeText={setRate} keyboardType="decimal-pad" placeholder="hal. 56.20" />
+        ) : null}
+      </Receipt>
 
-      <Section title="Paid by" />
+      <Section title="Sino nag-abono?" />
       <Wrap>
-        {g.members.map((m) => (
-          <Chip key={m.id} label={m.name} selected={paidBy === m.id} onPress={() => setPaidBy(m.id)} />
+        {g.members.map((m, i) => (
+          <Chip key={m.id} label={m.name} color={inkFor(i)} selected={paidBy === m.id} onPress={() => setPaidBy(m.id)} />
         ))}
       </Wrap>
 
-      <Section title="Split" />
+      <Section title="Paano hahatiin?" />
       <Segmented value={mode} onChange={setMode} options={MODES} />
 
       {mode === 'equal' ? (
         <>
-          <Muted>Tap to include or leave out people.</Muted>
+          <Muted>I-tap para isama o tanggalin.</Muted>
           <View style={{ height: 8 }} />
           <Wrap>
-            {g.members.map((m) => (
-              <Chip key={m.id} label={m.name} selected={participants.includes(m.id)} onPress={() => setParticipants((p) => toggle(p, m.id))} />
+            {g.members.map((m, i) => (
+              <Chip key={m.id} label={m.name} color={inkFor(i)} selected={participants.includes(m.id)} onPress={() => setParticipants((p) => toggle(p, m.id))} />
             ))}
-            <Chip label="All" onPress={() => setParticipants(allIds)} />
+            <Chip label="Lahat!" onPress={() => setParticipants(allIds)} />
           </Wrap>
         </>
       ) : null}
 
       {mode === 'exact' || mode === 'percent' || mode === 'shares' ? (
-        <>
-          <Muted>
-            {mode === 'exact' ? 'Enter what each person owes.' : mode === 'percent' ? 'Percentages must add up to 100.' : 'e.g. 2 for someone who counts double. Leave blank to exclude.'}
-          </Muted>
-          <View style={{ height: 8 }} />
-          {g.members.map((m) => (
+        <Receipt>
+          <Muted>{MODE_HINT[mode]}</Muted>
+          {g.members.map((m, i) => (
             <Row key={m.id}>
-              <Text style={{ flex: 1, color: colors.text }}>{m.name}</Text>
-              <View style={{ width: 120 }}>
+              <Avatar name={m.name} index={i} />
+              <T style={{ flex: 1, fontSize: 19 }}>{m.name}</T>
+              <View style={{ width: 110 }}>
                 <Field value={values[m.id] ?? ''} onChangeText={(t) => setValues((v) => ({ ...v, [m.id]: t }))} keyboardType="decimal-pad" placeholder={valueHint} />
               </View>
             </Row>
           ))}
-        </>
+        </Receipt>
       ) : null}
 
       {mode === 'itemized' ? (
         <>
           {items.map((it) => (
-            <Card key={it.id}>
+            <Receipt key={it.id}>
               <Row>
                 <View style={{ flex: 2 }}>
-                  <Field value={it.name} placeholder="Item" onChangeText={(t) => setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, name: t } : x)))} />
+                  <Field value={it.name} placeholder="Ano'ng order?" onChangeText={(t) => setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, name: t } : x)))} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Field value={it.price} placeholder="Price" keyboardType="decimal-pad" onChangeText={(t) => setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, price: t } : x)))} />
+                  <Field value={it.price} placeholder="Presyo" keyboardType="decimal-pad" onChangeText={(t) => setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, price: t } : x)))} />
                 </View>
               </Row>
+              <Muted style={{ fontSize: 15, marginBottom: 6 }}>Sino kumain/uminom nito?</Muted>
               <Wrap>
-                {g.members.map((m) => (
+                {g.members.map((m, i) => (
                   <Chip
                     key={m.id}
                     label={m.name}
+                    color={inkFor(i)}
                     selected={it.memberIds.includes(m.id)}
                     onPress={() => setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, memberIds: toggle(x.memberIds, m.id) } : x)))}
                   />
                 ))}
               </Wrap>
-              <Button kind="link" label="Remove item" onPress={() => setItems((xs) => xs.filter((x) => x.id !== it.id))} />
-            </Card>
+              <Button kind="link" label="tanggalin ang item" onPress={() => setItems((xs) => xs.filter((x) => x.id !== it.id))} />
+            </Receipt>
           ))}
-          <Button kind="secondary" label="+ Add item" onPress={() => setItems((xs) => [...xs, { id: newId(), name: '', price: '', memberIds: [] }])} />
-          <View style={{ height: 12 }} />
-          <Row>
-            <View style={{ flex: 1 }}><Field label="Tax %" value={tax} onChangeText={setTax} keyboardType="decimal-pad" placeholder="0" /></View>
-            <View style={{ flex: 1 }}><Field label="Service %" value={service} onChangeText={setService} keyboardType="decimal-pad" placeholder="0" /></View>
-            <View style={{ flex: 1 }}><Field label="Tip" value={tip} onChangeText={setTip} keyboardType="decimal-pad" placeholder="0.00" /></View>
-          </Row>
-          <Muted>Tax, service and tip are shared in proportion to what each person ordered.</Muted>
-          <Text style={[s.h, { marginTop: 8 }]}>Total: {formatMoney(expense.amount, code.length === 3 ? code : g.homeCurrency)}</Text>
+          <Button kind="secondary" label="+ Dagdag item" onPress={() => setItems((xs) => [...xs, { id: newId(), name: '', price: '', memberIds: [] }])} />
+          <View style={{ height: 14 }} />
+          <Receipt>
+            <Row>
+              <View style={{ flex: 1 }}><Field label="Tax %" value={tax} onChangeText={setTax} keyboardType="decimal-pad" placeholder="0" /></View>
+              <View style={{ flex: 1 }}><Field label="Service %" value={service} onChangeText={setService} keyboardType="decimal-pad" placeholder="0" /></View>
+              <View style={{ flex: 1 }}><Field label="Tip" value={tip} onChangeText={setTip} keyboardType="decimal-pad" placeholder="0.00" /></View>
+            </Row>
+            <Muted style={{ fontSize: 15 }}>Hati sa tax, service at tip ayon sa order ng bawat isa.</Muted>
+            <Dashes />
+            <Line label="TOTAL" amount={money(expense.amount)} bold />
+          </Receipt>
         </>
       ) : null}
 
       {Object.keys(preview).length ? (
         <>
-          <Section title="Each person owes" />
-          <Card>
+          <Section title="Ambag ng bawat isa" />
+          <Receipt>
             {Object.entries(preview).map(([id, c]) => (
-              <Row key={id} style={{ paddingVertical: 2 }}>
-                <Text style={{ flex: 1, color: colors.text }}>{g.members.find((m) => m.id === id)?.name}</Text>
-                <Text style={{ color: colors.text }}>{formatMoney(c, code)}</Text>
-              </Row>
+              <Line key={id} label={g.members.find((m) => m.id === id)?.name ?? '?'} amount={money(c)} />
             ))}
-          </Card>
+          </Receipt>
         </>
       ) : null}
 
-      {ex ? <Button kind="danger" label="Delete expense" onPress={remove} /> : null}
+      {ex ? <Button kind="danger" label="Burahin ang gastos" onPress={remove} /> : null}
     </Screen>
   );
 }

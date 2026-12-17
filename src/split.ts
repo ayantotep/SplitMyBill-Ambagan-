@@ -65,29 +65,29 @@ export function shares(e: Expense): Cents {
 
 /** Returns a user-facing problem with the expense, or null if it is valid. */
 export function splitError(e: Expense): string | null {
-  if (!e.title.trim()) return 'Add a description.';
-  if (!e.paidBy) return 'Choose who paid.';
-  if (!(e.amount > 0)) return 'Enter an amount greater than zero.';
+  if (!e.title.trim()) return "Para saan 'to? Lagyan ng description.";
+  if (!e.paidBy) return 'Sino nag-abono?';
+  if (!(e.amount > 0)) return 'Lagyan ng halaga.';
   const sum = (o: Record<string, number>) => Object.values(o).reduce((s, v) => s + (v > 0 ? v : 0), 0);
   switch (e.mode) {
     case 'equal':
-      return e.participants.length ? null : 'Pick at least one person to split with.';
+      return e.participants.length ? null : 'Pumili ng kahit isang kasali.';
     case 'exact': {
       const diff = e.amount - sum(e.values);
       if (diff === 0) return null;
-      return diff > 0 ? `${(diff / 100).toFixed(2)} still unassigned.` : `Over by ${(-diff / 100).toFixed(2)}.`;
+      return diff > 0 ? `Kulang pa ng ${(diff / 100).toFixed(2)}.` : `Sobra ng ${(-diff / 100).toFixed(2)}.`;
     }
     case 'percent': {
       const total = sum(e.values);
-      return Math.abs(total - 100) < 0.001 ? null : `Percentages add up to ${+total.toFixed(3)}%, not 100%.`;
+      return Math.abs(total - 100) < 0.001 ? null : `${+total.toFixed(3)}% ang total, dapat 100%.`;
     }
     case 'shares':
-      return sum(e.values) > 0 ? null : 'Give at least one person a share.';
+      return sum(e.values) > 0 ? null : 'Bigyan ng share ang kahit isa.';
     case 'itemized':
-      if (!e.items.length) return 'Add at least one item.';
+      if (!e.items.length) return 'Magdagdag ng kahit isang item.';
       for (const it of e.items) {
-        if (!(it.amount > 0)) return `Enter a price for "${it.name || 'item'}".`;
-        if (!it.memberIds.length) return `Choose who shares "${it.name || 'item'}".`;
+        if (!(it.amount > 0)) return `Lagyan ng presyo ang "${it.name || 'item'}".`;
+        if (!it.memberIds.length) return `Sino kasali sa "${it.name || 'item'}"?`;
       }
       return null;
   }

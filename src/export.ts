@@ -8,11 +8,11 @@ import { formatMoney, memberName, type Expense, type Group } from './model';
 import { groupStats, rateFor, settleUp, shares } from './split';
 
 const MODE_LABEL: Record<Expense['mode'], string> = {
-  equal: 'Equally',
-  exact: 'Exact amounts',
-  percent: 'By percent',
-  shares: 'By shares',
-  itemized: 'Itemized',
+  equal: 'Pantay',
+  exact: 'Eksakto',
+  percent: 'Porsyento',
+  shares: 'Shares',
+  itemized: 'Per item',
 };
 
 const fileBase = (g: Group) => (g.name.replace(/[^\w\- ]+/g, '').trim() || 'group').replace(/\s+/g, '-');
@@ -40,8 +40,8 @@ export function summaryHtml(g: Group): string {
     .join('');
 
   const transferRows = transfers.length
-    ? transfers.map((t) => `<li><b>${name(t.from)}</b> pays <b>${name(t.to)}</b> ${money(t.amount)}</li>`).join('')
-    : '<li>Everyone is settled up.</li>';
+    ? transfers.map((t) => `<li><b>${name(t.from)}</b> magbabayad kay <b>${name(t.to)}</b> <span class="n">${money(t.amount)}</span></li>`).join('')
+    : '<li class="stamp">QUITS NA!</li>';
 
   const expenseRows = sortedExpenses(g)
     .map((e) => {
@@ -54,7 +54,7 @@ export function summaryHtml(g: Group): string {
     .join('');
 
   const paymentRows = g.payments
-    .map((p) => `<li>${esc(p.date)}: ${name(p.from)} paid ${name(p.to)} ${money(p.amount)}</li>`)
+    .map((p) => `<li>${esc(p.date)}: ${name(p.from)} → ${name(p.to)} ${money(p.amount)} <span class="paid">BAYAD</span></li>`)
     .join('');
 
   const rates = Object.entries(g.rates)
@@ -63,22 +63,29 @@ export function summaryHtml(g: Group): string {
     .join(' · ');
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(g.name)}</title><style>
-    body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;padding:24px;font-size:12px}
-    h1{margin:0 0 4px;font-size:22px} h2{font-size:15px;margin:22px 0 8px;color:#0f766e}
-    table{border-collapse:collapse;width:100%} th,td{border-bottom:1px solid #e5e7eb;padding:6px;text-align:left;vertical-align:top}
-    th{background:#f3f4f6} .n{text-align:right;white-space:nowrap} .neg{color:#b91c1c} .pos{color:#047857}
-    .muted{color:#6b7280} li{margin:4px 0}
-  </style></head><body>
+    body{font-family:"Courier New",Courier,monospace;color:#1F2A44;background:#EEE8DA;padding:24px;font-size:12px}
+    .paper{background:#FFFDF7;max-width:720px;margin:0 auto;padding:28px 32px;border-top:3px dashed #D6CEBC;border-bottom:3px dashed #D6CEBC}
+    .brand{font-size:13px;letter-spacing:6px;text-align:center;color:#7A7F8C}
+    h1{margin:6px 0 4px;font-size:24px;text-align:center} h2{font-size:14px;margin:22px 0 8px;letter-spacing:2px;border-bottom:1px dashed #1F2A44;padding-bottom:4px}
+    table{border-collapse:collapse;width:100%} th,td{border-bottom:1px dotted #D6CEBC;padding:5px 4px;text-align:left;vertical-align:top}
+    th{font-weight:bold} .n{text-align:right;white-space:nowrap} .neg{color:#D7263D} .pos{color:#1A8F5A}
+    .muted{color:#7A7F8C;text-align:center} ul{padding-left:18px} li{margin:5px 0}
+    .stamp{list-style:none;display:inline-block;border:3px solid #D7263D;color:#D7263D;font-weight:bold;font-size:22px;letter-spacing:3px;padding:2px 12px;transform:rotate(-8deg);margin:8px 0 8px -18px}
+    .paid{border:2px solid #D7263D;color:#D7263D;font-size:10px;font-weight:bold;padding:0 4px;letter-spacing:1px}
+    mark{background:#FFE45C;color:inherit;padding:0 4px}
+  </style></head><body><div class="paper">
+  <div class="brand">* AMBAGAN *</div>
   <h1>${esc(g.name)}</h1>
-  <div class="muted">Total spent ${money(s.total)} · ${g.members.length} people · exported ${esc(new Date().toLocaleString())}</div>
-  ${rates ? `<div class="muted">Exchange rates: ${rates}</div>` : ''}
-  <h2>Who pays whom</h2><ul>${transferRows}</ul>
-  <h2>Balances (${esc(cur)})</h2>
-  <table><tr><th>Person</th><th class="n">Paid</th><th class="n">Share</th><th class="n">Balance</th></tr>${memberRows}</table>
-  <h2>Expenses</h2>
-  <table><tr><th>Date</th><th>What</th><th>Paid by</th><th class="n">Amount</th><th>Split</th></tr>${expenseRows}</table>
-  ${paymentRows ? `<h2>Payments made</h2><ul>${paymentRows}</ul>` : ''}
-  </body></html>`;
+  <div class="muted">TOTAL <mark>${money(s.total)}</mark> · ${g.members.length} tao · ${esc(new Date().toLocaleString())}</div>
+  ${rates ? `<div class="muted">Palitan: ${rates}</div>` : ''}
+  <h2>SINO MAGBABAYAD KANINO</h2><ul>${transferRows}</ul>
+  <h2>BALANSE (${esc(cur)})</h2>
+  <table><tr><th>Tao</th><th class="n">Inabono</th><th class="n">Ambag</th><th class="n">Balanse</th></tr>${memberRows}</table>
+  <h2>MGA GASTOS</h2>
+  <table><tr><th>Petsa</th><th>Para saan</th><th>Nag-abono</th><th class="n">Halaga</th><th>Hatian</th></tr>${expenseRows}</table>
+  ${paymentRows ? `<h2>MGA NABAYARAN</h2><ul>${paymentRows}</ul>` : ''}
+  <p class="muted">- - - salamat sa ambag! - - -</p>
+  </div></body></html>`;
 }
 
 export function summaryWorkbook(g: Group): XLSX.WorkBook {

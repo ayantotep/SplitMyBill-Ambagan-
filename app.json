@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "BillSplit",
-    "slug": "billsplit",
+    "name": "Ambagan",
+    "slug": "ambagan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFE45C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -23,7 +23,8 @@
     },
     "plugins": [
       "expo-sharing",
-      "expo-localization"
+      "expo-localization",
+      "expo-font"
     ]
   }
 }

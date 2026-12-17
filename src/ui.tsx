@@ -1,39 +1,74 @@
-// Small shared UI building blocks.
-import React from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+// "Receipt doodle" UI kit: thermal-paper receipts, ballpoint handwriting,
+// highlighter selections and rubber stamps.
+import * as Haptics from 'expo-haptics';
+import React, { useEffect, useRef } from 'react';
+import {
+  Alert, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Path, SvgXml } from 'react-native-svg';
+import { BRAND, logoSvg } from './logo';
 
 export const colors = {
-  bg: '#f6f7f9',
-  card: '#ffffff',
-  text: '#1f2937',
-  muted: '#6b7280',
-  border: '#e5e7eb',
-  primary: '#0f766e',
-  primarySoft: '#ccfbf1',
-  danger: '#b91c1c',
-  owed: '#047857',
+  desk: '#EEE8DA', // the table the receipts lie on
+  paper: BRAND.paper,
+  ink: BRAND.ink, // ballpoint blue-black
+  faint: '#7A7F8C',
+  line: '#D6CEBC',
+  red: BRAND.red, // rubber stamp
+  blue: '#2B59C3',
+  green: '#1A8F5A',
+  yellow: BRAND.yellow, // highlighter
 };
 
-export function Screen(props: {
-  title: string;
-  onBack?: () => void;
-  right?: React.ReactNode;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-}) {
+export const fonts = {
+  hand: 'PatrickHand_400Regular',
+  mono: 'CourierPrime_400Regular',
+  monoBold: 'CourierPrime_700Bold',
+};
+
+const avatarInks = ['#2B59C3', '#D7263D', '#1A8F5A', '#E07A10', '#7B3FA0', '#00838F'];
+const native = Platform.OS !== 'web';
+
+export const tap = () => { if (native) Haptics.selectionAsync().catch(() => {}); };
+export const celebrate = () => { if (native) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); };
+
+/** Handwritten text. `mono` switches to receipt-printer type (for amounts). */
+export function T({ style, mono, bold, ...rest }: TextProps & { mono?: boolean; bold?: boolean }) {
+  return <Text {...rest} style={[{ fontFamily: mono ? (bold ? fonts.monoBold : fonts.mono) : fonts.hand, color: colors.ink, fontSize: mono ? 15 : 17 }, style]} />;
+}
+
+export function Logo({ size = 40 }: { size?: number }) {
+  return <SvgXml xml={logoSvg()} width={size} height={size} />;
+}
+
+/** Wordmark: logo + "ambagan" with a highlighter swipe. */
+export function Wordmark() {
+  return (
+    <View style={[s.row, { gap: 6 }]}>
+      <Logo size={36} />
+      <View>
+        <View style={s.wordHighlight} />
+        <T style={{ fontSize: 28, lineHeight: 32 }}>ambagan</T>
+      </View>
+    </View>
+  );
+}
+
+export function Screen(props: { title?: string; brand?: boolean; onBack?: () => void; right?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <View style={s.header}>
         {props.onBack ? (
-          <Pressable onPress={props.onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
-            <Text style={s.back}>‹ Back</Text>
+          <Pressable onPress={props.onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Bumalik">
+            <T style={{ fontSize: 22, color: colors.blue }}>‹ balik</T>
           </Pressable>
         ) : null}
-        <Text style={s.title} numberOfLines={1}>
-          {props.title}
-        </Text>
-        <View>{props.right}</View>
+        <View style={{ flex: 1 }}>
+          {props.brand ? <Wordmark /> : <T style={s.title} numberOfLines={1}>{props.title}</T>}
+        </View>
+        {props.right}
       </View>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {props.children}
@@ -43,112 +78,195 @@ export function Screen(props: {
   );
 }
 
-export function Button(props: { label: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'danger' | 'link'; disabled?: boolean }) {
-  const kind = props.kind ?? 'primary';
+/** Shrinks slightly while pressed, like pushing a sticker. */
+export function Squish({ onPress, style, children, disabled, label }: { onPress?: () => void; style?: StyleProp<ViewStyle>; children: React.ReactNode; disabled?: boolean; label?: string }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const to = (v: number) => Animated.spring(scale, { toValue: v, useNativeDriver: native, speed: 40, bounciness: 8 }).start();
   return (
     <Pressable
-      onPress={props.onPress}
-      disabled={props.disabled}
+      onPress={() => { tap(); onPress?.(); }}
+      onPressIn={() => to(0.96)}
+      onPressOut={() => to(1)}
+      disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [s.btn, s[kind], (pressed || props.disabled) && { opacity: 0.6 }]}
+      accessibilityLabel={label}
     >
-      <Text style={[s.btnText, kind !== 'primary' && { color: kind === 'danger' ? colors.danger : colors.primary }]}>{props.label}</Text>
+      <Animated.View style={[style, { transform: [{ scale }] }, disabled && { opacity: 0.45 }]}>{children}</Animated.View>
     </Pressable>
   );
 }
 
+export function Button(props: { label: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'danger' | 'link'; disabled?: boolean }) {
+  const kind = props.kind ?? 'primary';
+  if (kind === 'link') {
+    return (
+      <Pressable onPress={props.onPress} hitSlop={8} accessibilityRole="button" style={{ padding: 6 }}>
+        <T style={{ color: colors.blue, textDecorationLine: 'underline' }}>{props.label}</T>
+      </Pressable>
+    );
+  }
+  const bg = kind === 'primary' ? colors.ink : kind === 'danger' ? colors.paper : colors.yellow;
+  const fg = kind === 'primary' ? colors.paper : kind === 'danger' ? colors.red : colors.ink;
+  const border = kind === 'danger' ? colors.red : colors.ink;
+  const shadow = kind === 'primary' ? colors.yellow : border;
+  return (
+    <Squish onPress={props.onPress} disabled={props.disabled} label={props.label}>
+      <View style={[s.btnShadow, { backgroundColor: shadow }]} />
+      <View style={[s.btn, { backgroundColor: bg, borderColor: border }]}>
+        <T style={{ color: fg, fontSize: 19 }}>{props.label}</T>
+      </View>
+    </Squish>
+  );
+}
+
+/** A line you write on, like a blank on a form. */
 export function Field(props: TextInputProps & { label?: string }) {
   const { label, style, ...rest } = props;
   return (
-    <View style={{ marginBottom: 12, flexGrow: 1 }}>
-      {label ? <Text style={s.label}>{label}</Text> : null}
-      <TextInput placeholderTextColor="#9ca3af" style={[s.input, style]} {...rest} />
+    <View style={{ marginBottom: 14, flexGrow: 1 }}>
+      {label ? <T style={s.label}>{label}</T> : null}
+      <TextInput placeholderTextColor="#A9A59A" style={[s.input, style]} {...rest} />
     </View>
   );
 }
 
-export function Chip(props: { label: string; selected?: boolean; onPress: () => void }) {
+/** Selected chips get a highlighter swipe. */
+export function Chip(props: { label: string; selected?: boolean; onPress: () => void; color?: string }) {
   return (
-    <Pressable
-      onPress={props.onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: !!props.selected }}
-      style={[s.chip, props.selected && s.chipOn]}
-    >
-      <Text style={[s.chipText, props.selected && { color: colors.primary, fontWeight: '600' }]}>{props.label}</Text>
-    </Pressable>
+    <Squish onPress={props.onPress} label={props.label} style={[s.chip, props.selected && s.chipOn]}>
+      {props.color ? <View style={[s.dot, { backgroundColor: props.color }]} /> : null}
+      <T style={{ fontSize: 17 }}>{props.label}</T>
+    </Squish>
   );
 }
 
 export function Segmented<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <View style={s.seg}>
-      {props.options.map((o) => (
-        <Pressable key={o.value} onPress={() => props.onChange(o.value)} style={[s.segItem, props.value === o.value && s.segOn]}>
-          <Text style={[s.segText, props.value === o.value && { color: colors.text, fontWeight: '600' }]}>{o.label}</Text>
-        </Pressable>
-      ))}
+      {props.options.map((o) => {
+        const on = props.value === o.value;
+        return (
+          <Pressable key={o.value} onPress={() => { tap(); props.onChange(o.value); }} style={[s.segItem, on && s.segOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+            <T style={{ fontSize: 16, color: on ? colors.ink : colors.faint }}>{o.label}</T>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
-export const Card = ({ children, onPress }: { children: React.ReactNode; onPress?: () => void }) =>
-  onPress ? (
-    <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && { opacity: 0.8 }]}>
-      {children}
-    </Pressable>
-  ) : (
-    <View style={s.card}>{children}</View>
+/** Zig-zag torn bottom edge of a receipt. */
+function TornEdge() {
+  let d = 'M0 0';
+  for (let x = 0; x < 400; x += 10) d += ` L${x + 5} 8 L${x + 10} 0`;
+  return (
+    <Svg width="100%" height={8} viewBox="0 0 400 8" preserveAspectRatio="none">
+      <Path d={`${d} Z`} fill={colors.paper} />
+    </Svg>
   );
+}
 
-export const Row = ({ children, style }: { children: React.ReactNode; style?: object }) => <View style={[s.row, style]}>{children}</View>;
+/** A receipt slip. `tilt` rotates it slightly for a scattered-on-the-table feel. */
+export function Receipt({ children, onPress, tilt = 0 }: { children: React.ReactNode; onPress?: () => void; tilt?: number }) {
+  const body = (
+    <>
+      <View style={s.receipt}>{children}</View>
+      <TornEdge />
+    </>
+  );
+  const style = [{ marginBottom: 16, transform: [{ rotate: `${tilt}deg` }] }, s.receiptShadow];
+  return onPress ? <Squish onPress={onPress} style={style}>{body}</Squish> : <View style={style}>{body}</View>;
+}
+
+/** "Label ........ amount" receipt line. */
+export function Line({ label, amount, bold, color }: { label: React.ReactNode; amount: string; bold?: boolean; color?: string }) {
+  return (
+    <View style={[s.row, { alignItems: 'flex-end', marginVertical: 2 }]}>
+      <T mono bold={bold} style={{ color: color ?? colors.ink }} numberOfLines={1}>{label}</T>
+      <View style={s.leader} />
+      <T mono bold={bold} style={{ color: color ?? colors.ink }}>{amount}</T>
+    </View>
+  );
+}
+
+export const Dashes = () => <T mono style={{ color: colors.line, marginVertical: 6 }} numberOfLines={1}>{'- '.repeat(60)}</T>;
+
+export function Avatar({ name, index, size = 30 }: { name: string; index: number; size?: number }) {
+  const c = avatarInks[index % avatarInks.length];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: c, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper }}>
+      <T style={{ color: c, fontSize: size * 0.55, lineHeight: size * 0.75 }}>{name.trim().charAt(0).toUpperCase() || '?'}</T>
+    </View>
+  );
+}
+export const inkFor = (index: number) => avatarInks[index % avatarInks.length];
+
+/** Rubber stamp. With `slam`, it drops onto the page with a bounce. */
+export function Stamp({ text, color = colors.red, size = 1, slam, rotate = -10 }: { text: string; color?: string; size?: number; slam?: boolean; rotate?: number }) {
+  const a = useRef(new Animated.Value(slam ? 0 : 1)).current;
+  useEffect(() => {
+    if (!slam) return;
+    Animated.spring(a, { toValue: 1, friction: 4, tension: 140, useNativeDriver: native }).start();
+    celebrate();
+  }, [a, slam]);
+  const scale = a.interpolate({ inputRange: [0, 1], outputRange: [3, 1] });
+  const opacity = a.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] });
+  return (
+    <Animated.View style={{ alignSelf: 'center', opacity, transform: [{ rotate: `${rotate}deg` }, { scale }], borderWidth: 3 * size, borderColor: color, borderRadius: 6 * size, paddingHorizontal: 10 * size, paddingVertical: 2 * size }}>
+      <T mono bold style={{ color, fontSize: 18 * size, letterSpacing: 2 * size }}>{text}</T>
+    </Animated.View>
+  );
+}
+
+export const Row = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[s.row, style]}>{children}</View>;
 export const Wrap = ({ children }: { children: React.ReactNode }) => <View style={s.wrap}>{children}</View>;
-export const Section = ({ title }: { title: string }) => <Text style={s.section}>{title}</Text>;
-export const Muted = ({ children }: { children: React.ReactNode }) => <Text style={s.muted}>{children}</Text>;
+export const Section = ({ title }: { title: string }) => (
+  <View style={{ marginTop: 14, marginBottom: 8, alignSelf: 'flex-start' }}>
+    <T style={{ fontSize: 21 }}>{title}</T>
+    <Svg width="100%" height={6} viewBox="0 0 100 6" preserveAspectRatio="none">
+      <Path d="M1 4 C 20 1, 40 6, 60 3 S 90 2, 99 4" stroke={colors.blue} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+    </Svg>
+  </View>
+);
+export const Muted = ({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) => <T style={[{ color: colors.faint, fontSize: 16 }, style]}>{children}</T>;
 
 /** Alert.alert has no buttons on web, so fall back to window.confirm/alert there. */
-export function confirm(title: string, message: string, okLabel = 'Delete'): Promise<boolean> {
-  if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+export function confirm(title: string, message: string, okLabel = 'Burahin'): Promise<boolean> {
+  if (!native) return Promise.resolve(window.confirm(`${title}\n\n${message}`));
   return new Promise((resolve) =>
     Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+      { text: 'Huwag na', style: 'cancel', onPress: () => resolve(false) },
       { text: okLabel, style: 'destructive', onPress: () => resolve(true) },
     ]),
   );
 }
 
 export function notify(title: string, message = '') {
-  if (Platform.OS === 'web') window.alert(message ? `${title}\n\n${message}` : title);
+  if (!native) window.alert(message ? `${title}\n\n${message}` : title);
   else Alert.alert(title, message);
 }
 
 export const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  back: { color: colors.primary, fontSize: 16 },
-  title: { flex: 1, fontSize: 18, fontWeight: '700', color: colors.text },
-  content: { padding: 16, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  footer: { padding: 12, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.primarySoft },
-  danger: { backgroundColor: '#fee2e2' },
-  link: { paddingVertical: 6, paddingHorizontal: 6 },
-  btnText: { color: '#fff', fontWeight: '600', fontSize: 15 },
-  label: { fontSize: 13, color: colors.muted, marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, backgroundColor: colors.card, color: colors.text },
-  chip: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  chipOn: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  chipText: { color: colors.text, fontSize: 14 },
-  seg: { flexDirection: 'row', backgroundColor: '#e5e7eb', borderRadius: 10, padding: 3, marginBottom: 12 },
-  segItem: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8 },
-  segOn: { backgroundColor: colors.card },
-  segText: { color: colors.muted, fontSize: 13 },
-  card: { backgroundColor: colors.card, borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: colors.border },
+  safe: { flex: 1, backgroundColor: colors.desk },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  title: { fontSize: 26 },
+  content: { padding: 16, paddingBottom: 48, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  footer: { padding: 12, paddingBottom: 16, backgroundColor: colors.desk },
+  wordHighlight: { position: 'absolute', left: -2, right: -4, bottom: 4, height: 13, backgroundColor: colors.yellow, borderRadius: 3, transform: [{ rotate: '-2deg' }] },
+  btn: { paddingVertical: 10, paddingHorizontal: 18, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  btnShadow: { position: 'absolute', top: 4, left: 4, right: -4, bottom: -4, borderRadius: 12 },
+  label: { fontSize: 16, color: colors.faint, marginBottom: 2 },
+  input: { borderBottomWidth: 2, borderColor: colors.ink, borderStyle: 'dashed', paddingHorizontal: 2, paddingVertical: 6, fontSize: 20, fontFamily: fonts.hand, color: colors.blue },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.paper },
+  chipOn: { backgroundColor: colors.yellow, borderColor: colors.ink },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  seg: { flexDirection: 'row', borderBottomWidth: 2, borderColor: colors.ink, marginBottom: 14 },
+  segItem: { flex: 1, paddingVertical: 8, alignItems: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
+  segOn: { backgroundColor: colors.paper, borderWidth: 2, borderBottomWidth: 0, borderColor: colors.ink, marginBottom: -2 },
+  receipt: { backgroundColor: colors.paper, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
+  receiptShadow: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  leader: { flex: 1, borderBottomWidth: 2, borderStyle: 'dotted', borderColor: colors.line, marginHorizontal: 6, marginBottom: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
-  section: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', marginTop: 12, marginBottom: 8, letterSpacing: 0.5 },
-  muted: { color: colors.muted, fontSize: 13 },
-  h: { fontSize: 16, fontWeight: '600', color: colors.text },
-  error: { color: colors.danger, marginBottom: 8 },
+  error: { color: colors.red, marginBottom: 8, fontSize: 17, fontFamily: fonts.hand },
 });

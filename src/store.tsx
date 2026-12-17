@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Group } from './model';
 
-const KEY = 'billsplit:data';
+const KEY = 'ambagan:data';
 const VERSION = 1; // bump and migrate in load() when the data shape changes
 
 interface Store {

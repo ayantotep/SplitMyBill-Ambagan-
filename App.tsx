@@ -1,3 +1,6 @@
+import { CourierPrime_400Regular, CourierPrime_700Bold } from '@expo-google-fonts/courier-prime';
+import { PatrickHand_400Regular } from '@expo-google-fonts/patrick-hand';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
@@ -21,7 +24,9 @@ export interface Nav {
 }
 
 function Router() {
-  const { ready } = useStore();
+  const { ready: dataReady } = useStore();
+  const [fontsReady] = useFonts({ PatrickHand_400Regular, CourierPrime_400Regular, CourierPrime_700Bold });
+  const ready = dataReady && fontsReady;
   const [stack, setStack] = useState<Route[]>([{ name: 'home' }]);
   const nav: Nav = {
     push: (r) => setStack((st) => [...st, r]),
@@ -41,8 +46,8 @@ function Router() {
 
   if (!ready) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <ActivityIndicator />
+      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: '#EEE8DA' }}>
+        <ActivityIndicator color="#1F2A44" />
       </View>
     );
   }
