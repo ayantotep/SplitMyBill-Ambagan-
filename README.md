@@ -1,0 +1,56 @@
+# BillSplit
+
+Track and split bills during outings — offline, no sign-up. One codebase for **Android, iOS and web** (Expo / React Native + TypeScript).
+
+## Features
+- Groups for each outing, with the people in it
+- Expenses: one payer, shared by any subset of people (e.g. John pays a meal split by 3 of 5)
+- Split modes: **equal**, **exact amounts**, **percent**, **shares** (someone counts 2×), **itemized** (assign receipt items; tax, service charge and tip shared by what each person ordered)
+- **Multi-currency**: each expense has its own currency; set the rate once (1 USD = 56 PHP)
+- **Simplified settle-up**: fewest payments to clear all debts, with *Mark paid* / *Undo*
+- **Export** a PDF summary or an Excel workbook and share it from the phone
+- All data stays on the device
+
+## Run it on a new PC
+1. Install **Node.js LTS** (https://nodejs.org) and **Git** (https://git-scm.com).
+2. In this folder:
+   ```
+   npm install
+   npm test          # money math tests
+   npm run web       # opens in the browser
+   npm start         # shows a QR code: scan it with the free "Expo Go" app on your phone
+   ```
+
+## Put it on GitHub
+1. Create an empty repository on github.com (no README), e.g. `billsplit`.
+2. In this folder:
+   ```
+   git remote add origin https://github.com/<your-username>/billsplit.git
+   git push -u origin main
+   ```
+
+## Build the iOS / Android apps (later)
+Use Expo's EAS build service (free tier available; no Mac needed for iOS builds):
+```
+npm install -g eas-cli
+eas login
+eas build:configure
+eas build --platform android   # .apk/.aab for Play Store
+eas build --platform ios       # needs an Apple Developer account ($99/yr) to install on devices / App Store
+```
+Google Play needs a one-time $25 developer account.
+
+## Code map
+| Path | What |
+|---|---|
+| `src/split.ts` | All split / balance / settle-up math (pure, unit tested) |
+| `src/model.ts` | Data types and money helpers (amounts are integer cents) |
+| `src/store.tsx` | Offline storage on the device |
+| `src/export.ts` | PDF and Excel export |
+| `src/screens/` | Home, group, group edit, expense edit screens |
+| `__tests__/` | Tests (`npm test`) |
+
+## Ideas for later
+- Sync between friends' phones (e.g. Supabase free tier) and shareable group links
+- Receipt photo scanning to pre-fill itemized bills
+- A separate **trip planner** app that reuses `src/split.ts` (itinerary, budget vs. actual)
