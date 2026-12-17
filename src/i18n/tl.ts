@@ -63,6 +63,7 @@ export const tl: Strings = {
     allSettledMessage: 'Everyone has paid up. (Bayad na lahat. Walang iwanan!) 🎉',
     paymentsMade: 'Payments made (Mga nabayaran)',
     paidStamp: 'BAYAD NA',
+    certified: 'CERTIFIED',
     undoTitle: 'Undo payment? (Ibalik ang bayad?)',
     undoMessage: 'It goes back to the list of debts. (Babalik ulit sa listahan ng utang.)',
     undoConfirm: 'Undo (Ibalik)',

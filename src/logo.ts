@@ -14,15 +14,13 @@ function strip(x: number, w: number, top: number, bottom: number): string {
   return `${d} Z`;
 }
 
-/** Inked thumbprint, like a thumbmark signature on a resibo. */
-export function thumbmarkSvg(color: string = BRAND.red): string {
-  const rings = Array.from({ length: 7 }, (_, i) => {
-    const rx = 2.5 + 2.3 * i;
-    const ry = 3.5 + 3.1 * i;
-    const dash = i % 2 ? `${6 + i} 1.8 ${3 + i} 1.3` : `${9 + i * 1.5} 1.5`;
-    return `<ellipse cx="20" cy="26" rx="${rx}" ry="${ry}" fill="none" stroke="${color}" stroke-width="1.6" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
-  }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><g transform="rotate(-14 20 26)" opacity="0.85">${rings}</g></svg>`;
+/** Inked thumbs-up for the certified "BAYAD NA" stamp. */
+export function thumbsUpSvg(color: string = BRAND.red): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="${color}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="2.5" y="10" width="4" height="11" rx="1"/>
+    <path d="M8.5 10.5 L12 3.5 C13 2.2 15.2 3 14.8 5 L14 9 H19 C20.6 9 21.6 10.6 21.1 12.1 L19.2 18.8 C18.8 20.2 17.7 21 16.4 21 H8.5 Z"/>
+    <path d="M14.5 13 H19.5 M14 16.5 H18.6"/>
+  </g></svg>`;
 }
 
 export interface LogoOptions {

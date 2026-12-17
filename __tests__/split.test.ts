@@ -72,6 +72,6 @@ test('balances with foreign currency, payments and simplified settle up', () => 
   expect(html).toContain('Trip &lt;script&gt;');
   expect(html).toMatch(/<b>c<\/b> pays <b>b<\/b>/);
   expect(summaryHtml(g, tl)).toMatch(/<b>c<\/b> pays \(magbabayad kay\) <b>b<\/b>/);
-  expect(summaryHtml(g, tl)).toMatch(/BAYAD NA <svg/);
+  expect(summaryHtml(g, tl)).toMatch(/CERTIFIED<\/small><b>BAYAD NA<\/b>/);
   expect(summaryWorkbook(g, tl).SheetNames).toEqual(['Summary (Buod)', 'Expenses (Gastos)', 'Payments (Bayaran)']);
 });

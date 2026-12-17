@@ -63,7 +63,8 @@ export const en = {
     allSettledStamp: 'ALL SETTLED!',
     allSettledMessage: 'Everyone has paid up. 🎉',
     paymentsMade: 'Payments made',
-    paidStamp: 'PAID',  // shown with a thumbmark
+    paidStamp: 'PAID',
+    certified: 'CERTIFIED',
     undoTitle: 'Undo payment?',
     undoMessage: 'It will go back to the list of debts.',
     undoConfirm: 'Undo',

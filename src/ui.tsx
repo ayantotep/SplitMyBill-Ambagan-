@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { useT } from './i18n';
-import { BRAND, logoSvg, thumbmarkSvg } from './logo';
+import { BRAND, logoSvg, thumbsUpSvg } from './logo';
 
 export const colors = {
   desk: '#EEE8DA', // the table the receipts lie on
@@ -203,20 +203,44 @@ export function Avatar({ name, index, size = 30 }: { name: string; index: number
 }
 export const inkFor = (index: number) => avatarInks[index % avatarInks.length];
 
-/** Rubber stamp. With `slam`, it drops onto the page with a bounce. With `thumb`, a thumbmark is pressed beside the text. */
-export function Stamp({ text, color = colors.red, size = 1, slam, rotate = -10, thumb }: { text: string; color?: string; size?: number; slam?: boolean; rotate?: number; thumb?: boolean }) {
+/** Drops a stamp onto the page with a bounce (and a success buzz on phones). */
+function useSlam(slam?: boolean) {
   const a = useRef(new Animated.Value(slam ? 0 : 1)).current;
   useEffect(() => {
     if (!slam) return;
     Animated.spring(a, { toValue: 1, friction: 4, tension: 140, useNativeDriver: native }).start();
     celebrate();
   }, [a, slam]);
-  const scale = a.interpolate({ inputRange: [0, 1], outputRange: [3, 1] });
-  const opacity = a.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] });
+  return {
+    scale: a.interpolate({ inputRange: [0, 1], outputRange: [3, 1] }),
+    opacity: a.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] }),
+  };
+}
+
+/** Certified payment seal: double border, thumbs-up, "CERTIFIED", "BAYAD NA" and the date. */
+export function PaidStamp({ label, certified, date, slam, size = 1 }: { label: string; certified: string; date: string; slam?: boolean; size?: number }) {
+  const { scale, opacity } = useSlam(slam);
+  const c = colors.red;
   return (
-    <Animated.View style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 * size, opacity, transform: [{ rotate: `${rotate}deg` }, { scale }], borderWidth: 3 * size, borderColor: color, borderRadius: 6 * size, paddingHorizontal: 10 * size, paddingVertical: 2 * size }}>
+    <Animated.View style={{ opacity, transform: [{ rotate: '-6deg' }, { scale }], borderWidth: 2.5 * size, borderColor: c, borderRadius: 7 * size, padding: 2 * size }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * size, borderWidth: 1, borderColor: c, borderRadius: 4 * size, paddingHorizontal: 6 * size, paddingVertical: 2 * size }}>
+        <SvgXml xml={thumbsUpSvg(c)} width={24 * size} height={24 * size} />
+        <View style={{ alignItems: 'center' }}>
+          <T mono bold style={{ color: c, fontSize: 7.5 * size, letterSpacing: 2 * size, lineHeight: 9 * size }}>✓ {certified}</T>
+          <T mono bold style={{ color: c, fontSize: 15 * size, letterSpacing: 1.5 * size, lineHeight: 17 * size }}>{label}</T>
+          <T mono style={{ color: c, fontSize: 7.5 * size, lineHeight: 9 * size }}>{date}</T>
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
+/** Rubber stamp. With `slam`, it drops onto the page with a bounce. */
+export function Stamp({ text, color = colors.red, size = 1, slam, rotate = -10 }: { text: string; color?: string; size?: number; slam?: boolean; rotate?: number }) {
+  const { scale, opacity } = useSlam(slam);
+  return (
+    <Animated.View style={{ alignSelf: 'center', opacity, transform: [{ rotate: `${rotate}deg` }, { scale }], borderWidth: 3 * size, borderColor: color, borderRadius: 6 * size, paddingHorizontal: 10 * size, paddingVertical: 2 * size }}>
       <T mono bold style={{ color, fontSize: 18 * size, letterSpacing: 2 * size }}>{text}</T>
-      {thumb ? <SvgXml xml={thumbmarkSvg(color)} width={28 * size} height={36 * size} style={{ marginVertical: -10 * size, marginRight: -18 * size }} /> : null}
     </Animated.View>
   );
 }

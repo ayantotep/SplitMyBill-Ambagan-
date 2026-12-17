@@ -6,7 +6,7 @@ import { useT, type Strings } from '../i18n';
 import { formatMoney, memberName, newId, today, type Expense, type Group } from '../model';
 import { groupStats, settleUp } from '../split';
 import { useStore } from '../store';
-import { Avatar, Button, Dashes, Line, Muted, Receipt, Row, Screen, Section, Segmented, Squish, Stamp, T, colors, confirm, inkFor, notify } from '../ui';
+import { Avatar, Button, Dashes, Line, Muted, Receipt, Row, Screen, Section, Segmented, PaidStamp, Squish, Stamp, T, colors, confirm, inkFor, notify } from '../ui';
 
 function splitLabel(e: Expense, g: Group, t: Strings): string {
   const n =
@@ -137,7 +137,7 @@ export function GroupScreen({ nav, groupId }: { nav: Nav; groupId: string }) {
           {g.payments.length ? <Section title={t.group.paymentsMade} /> : null}
           {g.payments.map((p) => (
             <Row key={p.id} style={{ paddingVertical: 8, gap: 18 }}>
-              <Stamp key={p.id === lastPaid ? 'new' : 'old'} text={t.group.paidStamp} size={0.75} rotate={-6} thumb slam={p.id === lastPaid} />
+              <PaidStamp key={p.id === lastPaid ? 'new' : 'old'} label={t.group.paidStamp} certified={t.group.certified} date={p.date} slam={p.id === lastPaid} />
               <T style={{ flex: 1, fontSize: 16 }}>
                 {memberName(g, p.from)} → {memberName(g, p.to)} <T mono>{formatMoney(p.amount, cur)}</T>
               </T>
