@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { useT } from './i18n';
-import { BRAND, logoSvg } from './logo';
+import { BRAND, logoSvg, thumbmarkSvg } from './logo';
 
 export const colors = {
   desk: '#EEE8DA', // the table the receipts lie on
@@ -149,7 +149,7 @@ export function Segmented<T extends string>(props: { value: T; options: { value:
         const on = props.value === o.value;
         return (
           <Pressable key={o.value} onPress={() => { tap(); props.onChange(o.value); }} style={[s.segItem, on && s.segOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-            <T style={{ fontSize: 16, color: on ? colors.ink : colors.faint }}>{o.label}</T>
+            <T style={{ fontSize: 15, lineHeight: 17, textAlign: 'center', color: on ? colors.ink : colors.faint }}>{o.label}</T>
           </Pressable>
         );
       })}
@@ -203,8 +203,8 @@ export function Avatar({ name, index, size = 30 }: { name: string; index: number
 }
 export const inkFor = (index: number) => avatarInks[index % avatarInks.length];
 
-/** Rubber stamp. With `slam`, it drops onto the page with a bounce. */
-export function Stamp({ text, color = colors.red, size = 1, slam, rotate = -10 }: { text: string; color?: string; size?: number; slam?: boolean; rotate?: number }) {
+/** Rubber stamp. With `slam`, it drops onto the page with a bounce. With `thumb`, a thumbmark is pressed beside the text. */
+export function Stamp({ text, color = colors.red, size = 1, slam, rotate = -10, thumb }: { text: string; color?: string; size?: number; slam?: boolean; rotate?: number; thumb?: boolean }) {
   const a = useRef(new Animated.Value(slam ? 0 : 1)).current;
   useEffect(() => {
     if (!slam) return;
@@ -214,8 +214,9 @@ export function Stamp({ text, color = colors.red, size = 1, slam, rotate = -10 }
   const scale = a.interpolate({ inputRange: [0, 1], outputRange: [3, 1] });
   const opacity = a.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] });
   return (
-    <Animated.View style={{ alignSelf: 'center', opacity, transform: [{ rotate: `${rotate}deg` }, { scale }], borderWidth: 3 * size, borderColor: color, borderRadius: 6 * size, paddingHorizontal: 10 * size, paddingVertical: 2 * size }}>
+    <Animated.View style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 * size, opacity, transform: [{ rotate: `${rotate}deg` }, { scale }], borderWidth: 3 * size, borderColor: color, borderRadius: 6 * size, paddingHorizontal: 10 * size, paddingVertical: 2 * size }}>
       <T mono bold style={{ color, fontSize: 18 * size, letterSpacing: 2 * size }}>{text}</T>
+      {thumb ? <SvgXml xml={thumbmarkSvg(color)} width={28 * size} height={36 * size} style={{ marginVertical: -10 * size, marginRight: -18 * size }} /> : null}
     </Animated.View>
   );
 }
@@ -263,7 +264,7 @@ export const s = StyleSheet.create({
   chipOn: { backgroundColor: colors.yellow, borderColor: colors.ink },
   dot: { width: 8, height: 8, borderRadius: 4 },
   seg: { flexDirection: 'row', borderBottomWidth: 2, borderColor: colors.ink, marginBottom: 14 },
-  segItem: { flex: 1, paddingVertical: 8, alignItems: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
+  segItem: { flex: 1, paddingVertical: 8, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   segOn: { backgroundColor: colors.paper, borderWidth: 2, borderBottomWidth: 0, borderColor: colors.ink, marginBottom: -2 },
   receipt: { backgroundColor: colors.paper, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   receiptShadow: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 2 },

@@ -14,6 +14,17 @@ function strip(x: number, w: number, top: number, bottom: number): string {
   return `${d} Z`;
 }
 
+/** Inked thumbprint, like a thumbmark signature on a resibo. */
+export function thumbmarkSvg(color: string = BRAND.red): string {
+  const rings = Array.from({ length: 7 }, (_, i) => {
+    const rx = 2.5 + 2.3 * i;
+    const ry = 3.5 + 3.1 * i;
+    const dash = i % 2 ? `${6 + i} 1.8 ${3 + i} 1.3` : `${9 + i * 1.5} 1.5`;
+    return `<ellipse cx="20" cy="26" rx="${rx}" ry="${ry}" fill="none" stroke="${color}" stroke-width="1.6" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><g transform="rotate(-14 20 26)" opacity="0.85">${rings}</g></svg>`;
+}
+
 export interface LogoOptions {
   background?: string; // solid fill behind the mark (app icon); omit for transparent
   padding?: number; // space around the 120×120 mark, in mark units

@@ -26,7 +26,7 @@ test('percent, shares and exact modes', () => {
   expect(shares({ ...base, mode: 'percent', amount: 10000, values: { a: 50, b: 25, c: 25 } })).toEqual({ a: 5000, b: 2500, c: 2500 });
   expect(shares({ ...base, mode: 'shares', amount: 9000, values: { a: 2, b: 1 } })).toEqual({ a: 6000, b: 3000 });
   expect(splitError({ ...base, mode: 'exact', amount: 10000, values: { a: 6000, b: 3000 } })).toMatch(/unassigned/);
-  expect(splitError({ ...base, mode: 'exact', amount: 10000, values: { a: 6000, b: 3000 } }, tl.errors)).toBe('Kulang pa ng 10.00.');
+  expect(splitError({ ...base, mode: 'exact', amount: 10000, values: { a: 6000, b: 3000 } }, tl.errors)).toBe('10.00 still unassigned. (Kulang pa ng 10.00.)');
   expect(splitError({ ...base, mode: 'percent', amount: 10000, values: { a: 60, b: 30 } })).toMatch(/100%/);
 });
 
@@ -71,6 +71,7 @@ test('balances with foreign currency, payments and simplified settle up', () => 
   const html = summaryHtml({ ...g, name: 'Trip <script>' });
   expect(html).toContain('Trip &lt;script&gt;');
   expect(html).toMatch(/<b>c<\/b> pays <b>b<\/b>/);
-  expect(summaryHtml(g, tl)).toMatch(/<b>c<\/b> magbabayad kay <b>b<\/b>/);
-  expect(summaryWorkbook(g, tl).SheetNames).toEqual(['Buod', 'Gastos', 'Bayaran']);
+  expect(summaryHtml(g, tl)).toMatch(/<b>c<\/b> pays \(magbabayad kay\) <b>b<\/b>/);
+  expect(summaryHtml(g, tl)).toMatch(/BAYAD NA <svg/);
+  expect(summaryWorkbook(g, tl).SheetNames).toEqual(['Summary (Buod)', 'Expenses (Gastos)', 'Payments (Bayaran)']);
 });

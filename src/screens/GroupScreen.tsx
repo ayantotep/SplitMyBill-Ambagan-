@@ -21,6 +21,7 @@ export function GroupScreen({ nav, groupId }: { nav: Nav; groupId: string }) {
   const t = useT();
   const [tab, setTab] = useState<'expenses' | 'balances'>('expenses');
   const [justSettled, setJustSettled] = useState(false);
+  const [lastPaid, setLastPaid] = useState<string | null>(null);
   const g = groups.find((x) => x.id === groupId);
   if (!g) return <Screen title={t.group.notFound} onBack={nav.back}><Muted>{t.group.notFoundMessage}</Muted></Screen>;
 
@@ -34,8 +35,10 @@ export function GroupScreen({ nav, groupId }: { nav: Nav; groupId: string }) {
     fn(g, t).catch((e) => notify(t.group.exportFailed, String(e?.message ?? e)));
 
   const markPaid = (from: string, to: string, amount: number) => {
-    const payments = [...g.payments, { id: newId(), from, to, amount, date: today() }];
+    const payment = { id: newId(), from, to, amount, date: today() };
+    const payments = [...g.payments, payment];
     updateGroup(g.id, (x) => ({ ...x, payments }));
+    setLastPaid(payment.id);
     if (settleUp(groupStats({ ...g, payments }).net).length === 0) setJustSettled(true);
   };
 
@@ -133,8 +136,8 @@ export function GroupScreen({ nav, groupId }: { nav: Nav; groupId: string }) {
 
           {g.payments.length ? <Section title={t.group.paymentsMade} /> : null}
           {g.payments.map((p) => (
-            <Row key={p.id} style={{ paddingVertical: 4 }}>
-              <Stamp text={t.group.paidStamp} size={0.55} rotate={-6} />
+            <Row key={p.id} style={{ paddingVertical: 8, gap: 18 }}>
+              <Stamp key={p.id === lastPaid ? 'new' : 'old'} text={t.group.paidStamp} size={0.75} rotate={-6} thumb slam={p.id === lastPaid} />
               <T style={{ flex: 1, fontSize: 16 }}>
                 {memberName(g, p.from)} → {memberName(g, p.to)} <T mono>{formatMoney(p.amount, cur)}</T>
               </T>

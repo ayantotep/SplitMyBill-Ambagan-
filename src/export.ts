@@ -5,6 +5,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import * as XLSX from 'xlsx';
 import { en, type Strings } from './i18n/en';
+import { thumbmarkSvg } from './logo';
 import { formatMoney, memberName, type Group } from './model';
 import { groupStats, rateFor, settleUp, shares } from './split';
 
@@ -48,7 +49,7 @@ export function summaryHtml(g: Group, t: Strings = en): string {
     .join('');
 
   const paymentRows = g.payments
-    .map((p) => `<li>${esc(p.date)}: ${name(p.from)} → ${name(p.to)} ${money(p.amount)} <span class="paid">${esc(t.group.paidStamp)}</span></li>`)
+    .map((p) => `<li>${esc(p.date)}: ${name(p.from)} → ${name(p.to)} ${money(p.amount)} <span class="paid">${esc(t.group.paidStamp)} ${thumbmarkSvg()}</span></li>`)
     .join('');
 
   const rates = Object.entries(g.rates)
@@ -65,7 +66,8 @@ export function summaryHtml(g: Group, t: Strings = en): string {
     th{font-weight:bold} .n{text-align:right;white-space:nowrap} .neg{color:#D7263D} .pos{color:#1A8F5A}
     .muted{color:#7A7F8C;text-align:center} ul{padding-left:18px} li{margin:5px 0}
     .stamp{list-style:none;display:inline-block;border:3px solid #D7263D;color:#D7263D;font-weight:bold;font-size:22px;letter-spacing:3px;padding:2px 12px;transform:rotate(-8deg);margin:8px 0 8px -18px}
-    .paid{border:2px solid #D7263D;color:#D7263D;font-size:10px;font-weight:bold;padding:0 4px;letter-spacing:1px}
+    .paid{display:inline-block;border:2px solid #D7263D;color:#D7263D;font-size:10px;font-weight:bold;padding:0 4px;letter-spacing:1px;transform:rotate(-5deg)}
+    .paid svg{width:11px;height:14px;vertical-align:middle}
     mark{background:#FFE45C;color:inherit;padding:0 4px}
   </style></head><body><div class="paper">
   <div class="brand">* AMBAGAN *</div>
