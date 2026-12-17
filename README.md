@@ -13,7 +13,7 @@ Kanya-kanyang ambag, walang gulo. Track and split bills during outings — offli
 
 ## Languages
 English is the default. Tap **🌐** on the home screen to switch; the choice is remembered on the device.
-Included: English (`en`), Taglish (`tl`, English with Filipino in parentheses), Filipino (`fil`), Español (`es`), Português (`pt`), Français (`fr`), Deutsch (`de`), Bahasa Indonesia (`id`), Tiếng Việt (`vi`), 中文 (`zh`), 日本語 (`ja`), 한국어 (`ko`).
+Included: English (`en`), Taglish (`tl`, English with Filipino in parentheses), Filipino (`fil`), Español (`es`), Português (`pt`), Français (`fr`), Deutsch (`de`), Bahasa Indonesia (`id`), Tiếng Việt (`vi`), ไทย (`th`), हिन्दी (`hi`), 中文 (`zh`), 日本語 (`ja`), 한국어 (`ko`).
 The translations other than English and Taglish were written by AI. Have a native speaker check them before a public release.
 
 To add a language (e.g. Cebuano):

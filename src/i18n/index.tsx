@@ -9,6 +9,8 @@ import { de } from './de';
 import { es } from './es';
 import { fil } from './fil';
 import { fr } from './fr';
+import { hi } from './hi';
+import { th } from './th';
 import { id } from './id';
 import { ja } from './ja';
 import { ko } from './ko';
@@ -30,6 +32,8 @@ export const LANGUAGES: { code: string; name: string; english: string; strings: 
   { code: 'de', name: 'Deutsch', english: 'German', strings: de },
   { code: 'id', name: 'Bahasa Indonesia', english: 'Indonesian', strings: id },
   { code: 'vi', name: 'Tiếng Việt', english: 'Vietnamese', strings: vi },
+  { code: 'th', name: 'ไทย', english: 'Thai', strings: th },
+  { code: 'hi', name: 'हिन्दी', english: 'Hindi', strings: hi },
   { code: 'zh', name: '中文（简体）', english: 'Chinese (Simplified)', strings: zh },
   { code: 'ja', name: '日本語', english: 'Japanese', strings: ja },
   { code: 'ko', name: '한국어', english: 'Korean', strings: ko },

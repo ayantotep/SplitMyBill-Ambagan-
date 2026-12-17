@@ -4,6 +4,8 @@ import { en, type Strings } from '../src/i18n/en';
 import { es } from '../src/i18n/es';
 import { fil } from '../src/i18n/fil';
 import { fr } from '../src/i18n/fr';
+import { hi } from '../src/i18n/hi';
+import { th } from '../src/i18n/th';
 import { id } from '../src/i18n/id';
 import { ja } from '../src/i18n/ja';
 import { ko } from '../src/i18n/ko';
@@ -13,7 +15,7 @@ import { vi } from '../src/i18n/vi';
 import { zh } from '../src/i18n/zh';
 import type { Group } from '../src/model';
 
-const all: Record<string, Strings> = { en, tl, fil, es, pt, fr, de, id, vi, zh, ja, ko };
+const all: Record<string, Strings> = { en, tl, fil, es, pt, fr, de, id, vi, th, hi, zh, ja, ko };
 
 const g: Group = {
   id: 'g', name: 'Trip', homeCurrency: 'PHP', rates: {}, createdAt: '2026-12-17',
