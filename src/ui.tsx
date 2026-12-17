@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, SvgXml } from 'react-native-svg';
+import { useT } from './i18n';
 import { BRAND, logoSvg } from './logo';
 
 export const colors = {
@@ -57,12 +58,13 @@ export function Wordmark() {
 }
 
 export function Screen(props: { title?: string; brand?: boolean; onBack?: () => void; right?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
+  const t = useT();
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <View style={s.header}>
         {props.onBack ? (
-          <Pressable onPress={props.onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Bumalik">
-            <T style={{ fontSize: 22, color: colors.blue }}>‹ balik</T>
+          <Pressable onPress={props.onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel={t.common.back}>
+            <T style={{ fontSize: 22, color: colors.blue }}>‹ {t.common.back}</T>
           </Pressable>
         ) : null}
         <View style={{ flex: 1 }}>
@@ -231,11 +233,11 @@ export const Section = ({ title }: { title: string }) => (
 export const Muted = ({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) => <T style={[{ color: colors.faint, fontSize: 16 }, style]}>{children}</T>;
 
 /** Alert.alert has no buttons on web, so fall back to window.confirm/alert there. */
-export function confirm(title: string, message: string, okLabel = 'Burahin'): Promise<boolean> {
+export function confirm(title: string, message: string, okLabel: string, cancelLabel: string): Promise<boolean> {
   if (!native) return Promise.resolve(window.confirm(`${title}\n\n${message}`));
   return new Promise((resolve) =>
     Alert.alert(title, message, [
-      { text: 'Huwag na', style: 'cancel', onPress: () => resolve(false) },
+      { text: cancelLabel, style: 'cancel', onPress: () => resolve(false) },
       { text: okLabel, style: 'destructive', onPress: () => resolve(true) },
     ]),
   );

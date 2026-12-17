@@ -2,6 +2,7 @@ import { getLocales } from 'expo-localization';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import type { Nav } from '../../App';
+import { useT } from '../i18n';
 import { newId, type Group, type Member } from '../model';
 import { useStore } from '../store';
 import { Avatar, Button, Field, Muted, Receipt, Row, Screen, Section, T, confirm, notify, s } from '../ui';
@@ -10,6 +11,7 @@ const defaultCurrency = () => getLocales()[0]?.currencyCode ?? 'PHP';
 
 export function GroupEditScreen({ nav, groupId }: { nav: Nav; groupId?: string }) {
   const { groups, setGroups } = useStore();
+  const t = useT();
   const existing = groups.find((g) => g.id === groupId);
 
   const [name, setName] = useState(existing?.name ?? '');
@@ -34,10 +36,10 @@ export function GroupEditScreen({ nav, groupId }: { nav: Nav; groupId?: string }
 
   const save = () => {
     const code = currency.trim().toUpperCase();
-    if (!name.trim()) return notify('Lagyan ng pangalan ang lakad.');
-    if (!/^[A-Z]{3}$/.test(code)) return notify('3 letra ang currency code, hal. PHP, USD, JPY.');
+    if (!name.trim()) return notify(t.groupEdit.needName);
+    if (!/^[A-Z]{3}$/.test(code)) return notify(t.groupEdit.needCurrency);
     const cleanMembers = members.map((m) => ({ ...m, name: m.name.trim() })).filter((m) => m.name);
-    if (cleanMembers.length < 2) return notify('Kailangan ng kahit dalawang tao. Walang KKB nang mag-isa!');
+    if (cleanMembers.length < 2) return notify(t.groupEdit.needTwo);
     const cleanRates: Record<string, number> = {};
     for (const [c, r] of Object.entries(rates)) {
       const v = Number(r);
@@ -55,52 +57,50 @@ export function GroupEditScreen({ nav, groupId }: { nav: Nav; groupId?: string }
 
   const remove = async () => {
     if (!existing) return;
-    if (!(await confirm('Burahin ang lakad?', `Mabubura ang "${existing.name}" at lahat ng gastos nito sa phone na ito.`))) return;
+    if (!(await confirm(t.groupEdit.deleteTitle, t.groupEdit.deleteMessage(existing.name), t.common.delete, t.common.cancel))) return;
     setGroups((gs) => gs.filter((g) => g.id !== existing.id));
     nav.replace({ name: 'home' });
   };
 
   return (
-    <Screen title={existing ? 'I-edit ang lakad' : 'Bagong lakad'} onBack={nav.back} footer={<Button label="I-save" onPress={save} />}>
+    <Screen title={existing ? t.groupEdit.editTitle : t.groupEdit.newTitle} onBack={nav.back} footer={<Button label={t.common.save} onPress={save} />}>
       <Receipt>
-        <Field label="Anong lakad?" value={name} onChangeText={setName} placeholder="hal. Samgyup Friday, Baguio trip" />
-        <Field label="Currency (dito ipapakita ang singilan)" value={currency} onChangeText={setCurrency} autoCapitalize="characters" maxLength={3} />
-        {existing && currency.trim().toUpperCase() !== existing.homeCurrency ? (
-          <T style={s.error}>Hindi nako-convert ang mga rate kapag pinalitan ang currency. Silipin sa baba.</T>
-        ) : null}
+        <Field label={t.groupEdit.name} value={name} onChangeText={setName} placeholder={t.groupEdit.namePlaceholder} />
+        <Field label={t.groupEdit.currency} value={currency} onChangeText={setCurrency} autoCapitalize="characters" maxLength={3} />
+        {existing && currency.trim().toUpperCase() !== existing.homeCurrency ? <T style={s.error}>{t.groupEdit.currencyWarn}</T> : null}
       </Receipt>
 
-      <Section title="Mga kasama" />
+      <Section title={t.groupEdit.people} />
       <Receipt>
         {members.map((m, i) => (
           <Row key={m.id} style={{ marginBottom: 2 }}>
             <Avatar name={m.name} index={i} />
             <View style={{ flex: 1 }}>
-              <Field value={m.name} onChangeText={(t) => setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, name: t } : x)))} />
+              <Field value={m.name} onChangeText={(v) => setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, name: v } : x)))} />
             </View>
             {usedIds.has(m.id) ? (
-              <Muted style={{ fontSize: 14 }}>may gastos</Muted>
+              <Muted style={{ fontSize: 14 }}>{t.groupEdit.inUse}</Muted>
             ) : (
-              <Button kind="link" label="tanggalin" onPress={() => setMembers((ms) => ms.filter((x) => x.id !== m.id))} />
+              <Button kind="link" label={t.common.remove} onPress={() => setMembers((ms) => ms.filter((x) => x.id !== m.id))} />
             )}
           </Row>
         ))}
         <Row>
           <Avatar name={newMember || '+'} index={members.length} />
           <View style={{ flex: 1 }}>
-            <Field value={newMember} onChangeText={setNewMember} placeholder="Sino pa kasama?" onSubmitEditing={addMember} returnKeyType="done" />
+            <Field value={newMember} onChangeText={setNewMember} placeholder={t.groupEdit.addPlaceholder} onSubmitEditing={addMember} returnKeyType="done" />
           </View>
-          <Button kind="secondary" label="Idagdag" onPress={addMember} />
+          <Button kind="secondary" label={t.common.add} onPress={addMember} />
         </Row>
       </Receipt>
 
       {Object.keys(rates).length ? (
         <>
-          <Section title="Palitan (exchange rate)" />
+          <Section title={t.groupEdit.rates} />
           <Receipt>
-            <Muted>Pang-convert ng foreign gastos papuntang {currency.toUpperCase()}.</Muted>
+            <Muted>{t.groupEdit.ratesHelp(currency.toUpperCase())}</Muted>
             {Object.entries(rates).map(([c, r]) => (
-              <Field key={c} label={`1 ${c} = ? ${currency.toUpperCase()}`} value={r} keyboardType="decimal-pad" onChangeText={(t) => setRates((rs) => ({ ...rs, [c]: t }))} />
+              <Field key={c} label={`1 ${c} = ? ${currency.toUpperCase()}`} value={r} keyboardType="decimal-pad" onChangeText={(v) => setRates((rs) => ({ ...rs, [c]: v }))} />
             ))}
           </Receipt>
         </>
@@ -108,7 +108,7 @@ export function GroupEditScreen({ nav, groupId }: { nav: Nav; groupId?: string }
 
       {existing ? (
         <View style={{ marginTop: 16 }}>
-          <Button kind="danger" label="Burahin ang lakad" onPress={remove} />
+          <Button kind="danger" label={t.groupEdit.deleteGroup} onPress={remove} />
         </View>
       ) : null}
     </Screen>

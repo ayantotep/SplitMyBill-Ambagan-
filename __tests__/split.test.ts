@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { summaryHtml, summaryWorkbook } from '../src/export';
+import { tl } from '../src/i18n/tl';
 import type { Expense, Group } from '../src/model';
 import { allocate, groupStats, itemizedTotal, settleUp, shares, splitError } from '../src/split';
 
@@ -24,7 +25,8 @@ test('John pays a meal split by 3 of 5 people', () => {
 test('percent, shares and exact modes', () => {
   expect(shares({ ...base, mode: 'percent', amount: 10000, values: { a: 50, b: 25, c: 25 } })).toEqual({ a: 5000, b: 2500, c: 2500 });
   expect(shares({ ...base, mode: 'shares', amount: 9000, values: { a: 2, b: 1 } })).toEqual({ a: 6000, b: 3000 });
-  expect(splitError({ ...base, mode: 'exact', amount: 10000, values: { a: 6000, b: 3000 } })).toMatch(/Kulang/);
+  expect(splitError({ ...base, mode: 'exact', amount: 10000, values: { a: 6000, b: 3000 } })).toMatch(/unassigned/);
+  expect(splitError({ ...base, mode: 'exact', amount: 10000, values: { a: 6000, b: 3000 } }, tl.errors)).toBe('Kulang pa ng 10.00.');
   expect(splitError({ ...base, mode: 'percent', amount: 10000, values: { a: 60, b: 30 } })).toMatch(/100%/);
 });
 
@@ -65,8 +67,10 @@ test('balances with foreign currency, payments and simplified settle up', () => 
   const wb = summaryWorkbook(g);
   expect(wb.SheetNames).toEqual(['Summary', 'Expenses', 'Payments']);
   const rows = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets.Expenses, { header: 1 });
-  expect(rows[2]).toEqual(['2026-12-17', 'Dinner', 'b', 'USD', 10, 56, 560, 'Pantay', 0, 5, 5]);
+  expect(rows[2]).toEqual(['2026-12-17', 'Dinner', 'b', 'USD', 10, 56, 560, 'Equal', 0, 5, 5]);
   const html = summaryHtml({ ...g, name: 'Trip <script>' });
   expect(html).toContain('Trip &lt;script&gt;');
-  expect(html).toMatch(/<b>c<\/b> magbabayad kay <b>b<\/b>/);
+  expect(html).toMatch(/<b>c<\/b> pays <b>b<\/b>/);
+  expect(summaryHtml(g, tl)).toMatch(/<b>c<\/b> magbabayad kay <b>b<\/b>/);
+  expect(summaryWorkbook(g, tl).SheetNames).toEqual(['Buod', 'Gastos', 'Bayaran']);
 });

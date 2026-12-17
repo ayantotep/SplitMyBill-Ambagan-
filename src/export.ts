@@ -4,16 +4,9 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import * as XLSX from 'xlsx';
-import { formatMoney, memberName, type Expense, type Group } from './model';
+import { en, type Strings } from './i18n/en';
+import { formatMoney, memberName, type Group } from './model';
 import { groupStats, rateFor, settleUp, shares } from './split';
-
-const MODE_LABEL: Record<Expense['mode'], string> = {
-  equal: 'Pantay',
-  exact: 'Eksakto',
-  percent: 'Porsyento',
-  shares: 'Shares',
-  itemized: 'Per item',
-};
 
 const fileBase = (g: Group) => (g.name.replace(/[^\w\- ]+/g, '').trim() || 'group').replace(/\s+/g, '-');
 
@@ -24,7 +17,8 @@ function sortedExpenses(g: Group) {
   return [...g.expenses].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function summaryHtml(g: Group): string {
+export function summaryHtml(g: Group, t: Strings = en): string {
+  const r = t.report;
   const cur = g.homeCurrency;
   const money = (c: number) => esc(formatMoney(c, cur));
   const name = (id: string) => esc(memberName(g, id));
@@ -40,8 +34,8 @@ export function summaryHtml(g: Group): string {
     .join('');
 
   const transferRows = transfers.length
-    ? transfers.map((t) => `<li><b>${name(t.from)}</b> magbabayad kay <b>${name(t.to)}</b> <span class="n">${money(t.amount)}</span></li>`).join('')
-    : '<li class="stamp">QUITS NA!</li>';
+    ? transfers.map((tr) => `<li><b>${name(tr.from)}</b> ${esc(t.group.pays)} <b>${name(tr.to)}</b> <span class="n">${money(tr.amount)}</span></li>`).join('')
+    : `<li class="stamp">${esc(r.allSettled)}</li>`;
 
   const expenseRows = sortedExpenses(g)
     .map((e) => {
@@ -49,17 +43,17 @@ export function summaryHtml(g: Group): string {
         .map(([id, c]) => `${name(id)} ${esc(formatMoney(c, e.currency))}`)
         .join(', ');
       return `<tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td>${name(e.paidBy)}</td>
-        <td class="n">${esc(formatMoney(e.amount, e.currency))}</td><td>${MODE_LABEL[e.mode]}: ${split}</td></tr>`;
+        <td class="n">${esc(formatMoney(e.amount, e.currency))}</td><td>${esc(t.modes[e.mode])}: ${split}</td></tr>`;
     })
     .join('');
 
   const paymentRows = g.payments
-    .map((p) => `<li>${esc(p.date)}: ${name(p.from)} → ${name(p.to)} ${money(p.amount)} <span class="paid">BAYAD</span></li>`)
+    .map((p) => `<li>${esc(p.date)}: ${name(p.from)} → ${name(p.to)} ${money(p.amount)} <span class="paid">${esc(t.group.paidStamp)}</span></li>`)
     .join('');
 
   const rates = Object.entries(g.rates)
     .filter(([c]) => c !== cur)
-    .map(([c, r]) => `1 ${esc(c)} = ${r} ${esc(cur)}`)
+    .map(([c, rate]) => `1 ${esc(c)} = ${rate} ${esc(cur)}`)
     .join(' · ');
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(g.name)}</title><style>
@@ -76,19 +70,20 @@ export function summaryHtml(g: Group): string {
   </style></head><body><div class="paper">
   <div class="brand">* AMBAGAN *</div>
   <h1>${esc(g.name)}</h1>
-  <div class="muted">TOTAL <mark>${money(s.total)}</mark> · ${g.members.length} tao · ${esc(new Date().toLocaleString())}</div>
-  ${rates ? `<div class="muted">Palitan: ${rates}</div>` : ''}
-  <h2>SINO MAGBABAYAD KANINO</h2><ul>${transferRows}</ul>
-  <h2>BALANSE (${esc(cur)})</h2>
-  <table><tr><th>Tao</th><th class="n">Inabono</th><th class="n">Ambag</th><th class="n">Balanse</th></tr>${memberRows}</table>
-  <h2>MGA GASTOS</h2>
-  <table><tr><th>Petsa</th><th>Para saan</th><th>Nag-abono</th><th class="n">Halaga</th><th>Hatian</th></tr>${expenseRows}</table>
-  ${paymentRows ? `<h2>MGA NABAYARAN</h2><ul>${paymentRows}</ul>` : ''}
-  <p class="muted">- - - salamat sa ambag! - - -</p>
+  <div class="muted">${esc(t.common.total)} <mark>${money(s.total)}</mark> · ${esc(r.people(g.members.length))} · ${esc(new Date().toLocaleString())}</div>
+  ${rates ? `<div class="muted">${esc(r.rates)}: ${rates}</div>` : ''}
+  <h2>${esc(r.whoPaysWhom)}</h2><ul>${transferRows}</ul>
+  <h2>${esc(r.balances)} (${esc(cur)})</h2>
+  <table><tr><th>${esc(r.person)}</th><th class="n">${esc(r.paid)}</th><th class="n">${esc(r.share)}</th><th class="n">${esc(r.balance)}</th></tr>${memberRows}</table>
+  <h2>${esc(r.expenses)}</h2>
+  <table><tr><th>${esc(r.date)}</th><th>${esc(r.what)}</th><th>${esc(r.paidBy)}</th><th class="n">${esc(r.amount)}</th><th>${esc(r.split)}</th></tr>${expenseRows}</table>
+  ${paymentRows ? `<h2>${esc(r.payments)}</h2><ul>${paymentRows}</ul>` : ''}
+  <p class="muted">- - - ${esc(r.thanks)} - - -</p>
   </div></body></html>`;
 }
 
-export function summaryWorkbook(g: Group): XLSX.WorkBook {
+export function summaryWorkbook(g: Group, t: Strings = en): XLSX.WorkBook {
+  const r = t.report;
   const cur = g.homeCurrency;
   const s = groupStats(g);
   const d = (c: number) => c / 100; // cents -> number for Excel
@@ -97,43 +92,43 @@ export function summaryWorkbook(g: Group): XLSX.WorkBook {
 
   const summary = [
     [g.name],
-    ['Home currency', cur],
-    ['Total spent', d(s.total)],
+    [r.homeCurrency, cur],
+    [r.totalSpent, d(s.total)],
     [],
-    ['Person', 'Paid', 'Share', 'Balance (+ is owed, − owes)'],
+    [r.person, r.paid, r.share, r.balanceNote],
     ...g.members.map((m) => [m.name, d(s.paid[m.id] ?? 0), d(s.spent[m.id] ?? 0), d(s.net[m.id] ?? 0)]),
     [],
-    ['Who pays whom', 'To', `Amount (${cur})`],
-    ...settleUp(s.net).map((t) => [name(t.from), name(t.to), d(t.amount)]),
+    [r.from, r.to, `${r.amount} (${cur})`],
+    ...settleUp(s.net).map((tr) => [name(tr.from), name(tr.to), d(tr.amount)]),
   ];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), 'Summary');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), r.sheetSummary);
 
   const expenses = [
-    ['Date', 'Description', 'Paid by', 'Currency', 'Amount', 'Rate', `Amount (${cur})`, 'Split', ...g.members.map((m) => `${m.name} share`)],
+    [r.date, r.what, r.paidBy, t.expense.currency, r.amount, r.rate, `${r.amount} (${cur})`, r.split, ...g.members.map((m) => `${m.name}: ${r.share}`)],
     ...sortedExpenses(g).map((e) => {
       const sh = shares(e);
       return [
         e.date, e.title, name(e.paidBy), e.currency, d(e.amount), rateFor(g, e.currency),
-        d(Math.round(e.amount * rateFor(g, e.currency))), MODE_LABEL[e.mode],
+        d(Math.round(e.amount * rateFor(g, e.currency))), t.modes[e.mode],
         ...g.members.map((m) => d(sh[m.id] ?? 0)),
       ];
     }),
   ];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(expenses), 'Expenses');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(expenses), r.sheetExpenses);
 
   const items = [
-    ['Expense', 'Item', 'Currency', 'Price', 'Shared by'],
+    [r.what, r.item, t.expense.currency, r.amount, r.sharedBy],
     ...g.expenses.flatMap((e) =>
       e.mode === 'itemized'
         ? e.items.map((it) => [e.title, it.name, e.currency, d(it.amount), it.memberIds.map(name).join(', ')])
         : [],
     ),
   ];
-  if (items.length > 1) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(items), 'Items');
+  if (items.length > 1) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(items), r.sheetItems);
 
   if (g.payments.length) {
-    const payments = [['Date', 'From', 'To', `Amount (${cur})`], ...g.payments.map((p) => [p.date, name(p.from), name(p.to), d(p.amount)])];
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(payments), 'Payments');
+    const payments = [[r.date, r.from, r.to, `${r.amount} (${cur})`], ...g.payments.map((p) => [p.date, name(p.from), name(p.to), d(p.amount)])];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(payments), r.sheetPayments);
   }
   return wb;
 }
@@ -144,8 +139,8 @@ function freshCacheFile(filename: string): File {
   return f;
 }
 
-export async function exportPdf(g: Group): Promise<void> {
-  const html = summaryHtml(g);
+export async function exportPdf(g: Group, t: Strings = en): Promise<void> {
+  const html = summaryHtml(g, t);
   if (Platform.OS === 'web') {
     await Print.printAsync({ html }); // browser print dialog → "Save as PDF"
     return;
@@ -156,8 +151,8 @@ export async function exportPdf(g: Group): Promise<void> {
   await Sharing.shareAsync(dest.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: g.name });
 }
 
-export async function exportExcel(g: Group): Promise<void> {
-  const wb = summaryWorkbook(g);
+export async function exportExcel(g: Group, t: Strings = en): Promise<void> {
+  const wb = summaryWorkbook(g, t);
   const filename = `${fileBase(g)}.xlsx`;
   if (Platform.OS === 'web') {
     XLSX.writeFile(wb, filename);

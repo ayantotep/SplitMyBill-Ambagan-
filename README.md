@@ -11,6 +11,17 @@ Kanya-kanyang ambag, walang gulo. Track and split bills during outings — offli
 - **Export** a PDF summary or an Excel workbook and share it from the phone
 - All data stays on the device
 
+## Languages
+English is the default. Tap **🌐** on the home screen to switch; the choice is remembered on the device.
+Included: English (`en`), Taglish (`tl`).
+
+To add a language (e.g. Cebuano):
+1. Copy `src/i18n/en.ts` to `src/i18n/ceb.ts`, rename `en` to `ceb`, type it as `Strings`, and translate the text.
+2. Add `{ code: 'ceb', name: 'Cebuano', strings: ceb }` to `LANGUAGES` in `src/i18n/index.tsx`.
+3. Run `npm run typecheck`. It reports any text you missed.
+
+PDF and Excel exports use the chosen language too.
+
 ## Run it on a new PC
 1. Install **Node.js LTS** (https://nodejs.org) and **Git** (https://git-scm.com).
 2. In this folder:

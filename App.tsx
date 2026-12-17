@@ -9,10 +9,13 @@ import { ExpenseEditScreen } from './src/screens/ExpenseEditScreen';
 import { GroupEditScreen } from './src/screens/GroupEditScreen';
 import { GroupScreen } from './src/screens/GroupScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { LanguageProvider, useLanguage } from './src/i18n';
+import { LanguageScreen } from './src/screens/LanguageScreen';
 import { StoreProvider, useStore } from './src/store';
 
 export type Route =
   | { name: 'home' }
+  | { name: 'language' }
   | { name: 'groupEdit'; groupId?: string }
   | { name: 'group'; groupId: string }
   | { name: 'expenseEdit'; groupId: string; expenseId?: string };
@@ -26,7 +29,8 @@ export interface Nav {
 function Router() {
   const { ready: dataReady } = useStore();
   const [fontsReady] = useFonts({ PatrickHand_400Regular, CourierPrime_400Regular, CourierPrime_700Bold });
-  const ready = dataReady && fontsReady;
+  const { ready: langReady } = useLanguage();
+  const ready = dataReady && fontsReady && langReady;
   const [stack, setStack] = useState<Route[]>([{ name: 'home' }]);
   const nav: Nav = {
     push: (r) => setStack((st) => [...st, r]),
@@ -56,6 +60,8 @@ function Router() {
   switch (route.name) {
     case 'home':
       return <HomeScreen nav={nav} />;
+    case 'language':
+      return <LanguageScreen nav={nav} />;
     case 'groupEdit':
       return <GroupEditScreen nav={nav} groupId={route.groupId} />;
     case 'group':
@@ -68,10 +74,12 @@ function Router() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <StoreProvider>
-        <StatusBar style="dark" />
-        <Router />
-      </StoreProvider>
+      <LanguageProvider>
+        <StoreProvider>
+          <StatusBar style="dark" />
+          <Router />
+        </StoreProvider>
+      </LanguageProvider>
     </SafeAreaProvider>
   );
 }

@@ -1,4 +1,5 @@
 // Pure split / balance math. No React here, so it is easy to unit test.
+import { en, type Strings } from './i18n/en';
 import type { Expense, Group, Item } from './model';
 
 type Cents = Record<string, number>;
@@ -64,30 +65,30 @@ export function shares(e: Expense): Cents {
 }
 
 /** Returns a user-facing problem with the expense, or null if it is valid. */
-export function splitError(e: Expense): string | null {
-  if (!e.title.trim()) return "Para saan 'to? Lagyan ng description.";
-  if (!e.paidBy) return 'Sino nag-abono?';
-  if (!(e.amount > 0)) return 'Lagyan ng halaga.';
+export function splitError(e: Expense, msg: Strings['errors'] = en.errors): string | null {
+  if (!e.title.trim()) return msg.noTitle;
+  if (!e.paidBy) return msg.noPayer;
+  if (!(e.amount > 0)) return msg.noAmount;
   const sum = (o: Record<string, number>) => Object.values(o).reduce((s, v) => s + (v > 0 ? v : 0), 0);
   switch (e.mode) {
     case 'equal':
-      return e.participants.length ? null : 'Pumili ng kahit isang kasali.';
+      return e.participants.length ? null : msg.noParticipants;
     case 'exact': {
       const diff = e.amount - sum(e.values);
       if (diff === 0) return null;
-      return diff > 0 ? `Kulang pa ng ${(diff / 100).toFixed(2)}.` : `Sobra ng ${(-diff / 100).toFixed(2)}.`;
+      return diff > 0 ? msg.exactShort((diff / 100).toFixed(2)) : msg.exactOver((-diff / 100).toFixed(2));
     }
     case 'percent': {
       const total = sum(e.values);
-      return Math.abs(total - 100) < 0.001 ? null : `${+total.toFixed(3)}% ang total, dapat 100%.`;
+      return Math.abs(total - 100) < 0.001 ? null : msg.percentTotal(String(+total.toFixed(3)));
     }
     case 'shares':
-      return sum(e.values) > 0 ? null : 'Bigyan ng share ang kahit isa.';
+      return sum(e.values) > 0 ? null : msg.noShares;
     case 'itemized':
-      if (!e.items.length) return 'Magdagdag ng kahit isang item.';
+      if (!e.items.length) return msg.noItems;
       for (const it of e.items) {
-        if (!(it.amount > 0)) return `Lagyan ng presyo ang "${it.name || 'item'}".`;
-        if (!it.memberIds.length) return `Sino kasali sa "${it.name || 'item'}"?`;
+        if (!(it.amount > 0)) return msg.itemNoPrice(it.name || 'item');
+        if (!it.memberIds.length) return msg.itemNoMembers(it.name || 'item');
       }
       return null;
   }
