@@ -1,5 +1,7 @@
 # Ambagan
 
+> I built this to create a simple bill split app that you can use. Feel free to feedback.
+
 Kanya-kanyang ambag, walang gulo. Track and split bills during outings — offline, no sign-up. One codebase for **Android, iOS and web** (Expo / React Native + TypeScript).
 
 ## Features
