@@ -150,7 +150,9 @@ function freshCacheFile(filename: string): File {
 export async function exportPdf(g: Group, t: Strings = en): Promise<void> {
   const html = summaryHtml(g, t);
   if (Platform.OS === 'web') {
-    await Print.printAsync({ html }); // browser print dialog → "Save as PDF"
+    // expo-print ignores `html` on web and prints the app screen, so open the summary in a tab that prints itself.
+    const page = html.replace('</body>', '<script>onload = () => print()</script></body>');
+    window.open(URL.createObjectURL(new Blob([page], { type: 'text/html' })));
     return;
   }
   const { uri } = await Print.printToFileAsync({ html });

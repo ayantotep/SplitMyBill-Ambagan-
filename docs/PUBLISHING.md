@@ -53,6 +53,18 @@ git push
 
 ---
 
+## Web version (free, works on any phone)
+
+One time: on GitHub, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
+After that, every push to `main` tests the app and publishes it to
+https://ayantotep.github.io/SplitMyBill-Ambagan-/ (see `.github/workflows/web.yml`).
+If you rename the repository, change `experiments.baseUrl` in `app.json` to match.
+
+Data stays in each person's browser. Safari can delete it after 7 days of Safari use without opening
+the site, so treat the web version as a trial and export anything you need to keep.
+
+---
+
 ## Stage 2: Release on Google Play
 
 ### What it costs
