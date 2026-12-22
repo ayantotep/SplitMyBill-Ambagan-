@@ -1,9 +1,9 @@
 // "Receipt doodle" UI kit: thermal-paper receipts, ballpoint handwriting,
 // highlighter selections and rubber stamps.
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  Alert, Animated, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -181,6 +181,45 @@ export function Receipt({ children, onPress, tilt = 0 }: { children: React.React
   return onPress ? <Squish onPress={onPress} style={style}>{body}</Squish> : <View style={style}>{body}</View>;
 }
 
+const SWIPE = 92;
+
+/** Swipe right to uncover a delete button. Tap the card or swipe back to close. */
+export function SwipeToDelete({ label, closeLabel, onDelete, children }: { label: string; closeLabel: string; onDelete: () => Promise<unknown>; children: React.ReactNode }) {
+  const x = useRef(new Animated.Value(0)).current;
+  const open = useRef(false);
+  const [shown, setShown] = useState(false); // the button exists only while uncovered, so it can't be reached by accident
+  const settle = (to: boolean) => {
+    open.current = to;
+    Animated.spring(x, { toValue: to ? SWIPE : 0, bounciness: 4, useNativeDriver: false }).start(({ finished }) => {
+      if (finished && !to) setShown(false);
+    });
+  };
+  const at = (dx: number) => Math.min(Math.max((open.current ? SWIPE : 0) + dx, 0), SWIPE * 1.2);
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 10 && Math.abs(g.dx) > 2 * Math.abs(g.dy) && (g.dx > 0 || open.current),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => setShown(true),
+      onPanResponderMove: (_, g) => x.setValue(at(g.dx)),
+      onPanResponderRelease: (_, g) => settle(at(g.dx) > SWIPE / 2),
+      onPanResponderTerminate: () => settle(open.current),
+    }),
+  ).current;
+  return (
+    <View>
+      {shown ? (
+        <Pressable style={s.swipeDelete} accessibilityRole="button" accessibilityLabel={label} onPress={async () => { tap(); await onDelete(); settle(false); }}>
+          <T style={{ color: colors.paper, fontSize: 18 }}>{label}</T>
+        </Pressable>
+      ) : null}
+      <Animated.View {...pan.panHandlers} style={[{ transform: [{ translateX: x }] }, !native && ({ touchAction: 'pan-y' } as ViewStyle)]}>
+        {children}
+        {shown ? <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={closeLabel} onPress={() => settle(false)} /> : null}
+      </Animated.View>
+    </View>
+  );
+}
+
 /** "Label ........ amount" receipt line. */
 export function Line({ label, amount, bold, color }: { label: React.ReactNode; amount: string; bold?: boolean; color?: string }) {
   return (
@@ -302,6 +341,7 @@ export const s = StyleSheet.create({
   segOn: { backgroundColor: colors.paper, borderWidth: 2, borderBottomWidth: 0, borderColor: colors.ink, marginBottom: -2 },
   receipt: { backgroundColor: colors.paper, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   receiptShadow: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  swipeDelete: { position: 'absolute', left: 0, top: 4, bottom: 24, width: SWIPE - 10, borderRadius: 12, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
   leader: { flex: 1, borderBottomWidth: 2, borderStyle: 'dotted', borderColor: colors.line, marginHorizontal: 6, marginBottom: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },

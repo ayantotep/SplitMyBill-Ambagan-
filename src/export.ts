@@ -44,8 +44,8 @@ export function summaryHtml(g: Group, t: Strings = en): string {
       const split = Object.entries(shares(e))
         .map(([id, c]) => `${name(id)} ${esc(formatMoney(c, e.currency))}`)
         .join(', ');
-      return `<tr><td>${esc(e.date)}</td><td><span class="dd">${doodleSvg(categoryOf(e))}</span>${esc(e.title)}</td><td>${name(e.paidBy)}</td>
-        <td class="n">${esc(formatMoney(e.amount, e.currency))}</td><td>${esc(t.modes[e.mode])}: ${split}</td></tr>`;
+      return `<tr><td class="d">${esc(e.date)}</td><td class="w"><span class="dd">${doodleSvg(categoryOf(e))}</span>${esc(e.title)}</td><td class="by" data-l="${esc(r.paidBy)}">${name(e.paidBy)}</td>
+        <td class="n">${esc(formatMoney(e.amount, e.currency))}</td><td class="sp">${esc(t.modes[e.mode])}: ${split}</td></tr>`;
     })
     .join('');
 
@@ -64,7 +64,7 @@ export function summaryHtml(g: Group, t: Strings = en): string {
     .brand{font-size:13px;letter-spacing:6px;text-align:center;color:#7A7F8C}
     h1{margin:6px 0 4px;font-size:24px;text-align:center} h2{font-size:14px;margin:22px 0 8px;letter-spacing:2px;border-bottom:1px dashed #1F2A44;padding-bottom:4px}
     table{border-collapse:collapse;width:100%} th,td{border-bottom:1px dotted #D6CEBC;padding:5px 4px;text-align:left;vertical-align:top}
-    th{font-weight:bold} .n{text-align:right;white-space:nowrap} .neg{color:#D7263D} .pos{color:#1A8F5A}
+    th+th,td+td{padding-left:14px} th{font-weight:bold} .n{text-align:right;white-space:nowrap} .d{white-space:nowrap} .neg{color:#D7263D} .pos{color:#1A8F5A}
     .muted{color:#7A7F8C;text-align:center} ul{padding-left:18px} li{margin:5px 0}
     .stamp{list-style:none;display:inline-block;border:3px solid #D7263D;color:#D7263D;font-weight:bold;font-size:22px;letter-spacing:3px;padding:2px 12px;transform:rotate(-8deg);margin:8px 0 8px -18px}
     .paid{display:inline-block;vertical-align:middle;border:2px solid #D7263D;border-radius:4px;padding:1px;color:#D7263D;transform:rotate(-5deg);margin-left:6px}
@@ -75,6 +75,13 @@ export function summaryHtml(g: Group, t: Strings = en): string {
     .paid svg{width:14px;height:14px}
     .dd svg{width:18px;height:18px;vertical-align:middle;margin-right:5px}
     mark{background:#FFE45C;color:inherit;padding:0 4px}
+    @media screen and (max-width:600px){
+      body{padding:12px;margin:0;font-size:13px} .paper{padding:20px 14px}
+      table:not(.ex){font-size:11px} table:not(.ex) :is(th,td){padding:5px 0 5px 6px;overflow-wrap:anywhere}
+      .ex tr:first-child{display:none} .ex tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px dotted #D6CEBC;padding:6px 0}
+      .ex td{border:0;padding:2px 0} .ex .w{order:1;font-weight:bold} .ex .n{order:2;padding-left:14px} .ex .by{order:3} .ex .d{order:4;text-align:right} .ex .sp{order:5;grid-column:1/-1;color:#7A7F8C}
+      .ex .by::before{content:attr(data-l) ": "}
+    }
   </style></head><body><div class="paper">
   <div class="brand">* AMBAGAN *</div>
   <h1>${esc(g.name)}</h1>
@@ -84,7 +91,7 @@ export function summaryHtml(g: Group, t: Strings = en): string {
   <h2>${esc(r.balances)} (${esc(cur)})</h2>
   <table><tr><th>${esc(r.person)}</th><th class="n">${esc(r.paid)}</th><th class="n">${esc(r.share)}</th><th class="n">${esc(r.balance)}</th></tr>${memberRows}</table>
   <h2>${esc(r.expenses)}</h2>
-  <table><tr><th>${esc(r.date)}</th><th>${esc(r.what)}</th><th>${esc(r.paidBy)}</th><th class="n">${esc(r.amount)}</th><th>${esc(r.split)}</th></tr>${expenseRows}</table>
+  <table class="ex"><tr><th>${esc(r.date)}</th><th>${esc(r.what)}</th><th>${esc(r.paidBy)}</th><th class="n">${esc(r.amount)}</th><th>${esc(r.split)}</th></tr>${expenseRows}</table>
   ${paymentRows ? `<h2>${esc(r.payments)}</h2><ul>${paymentRows}</ul>` : ''}
   <p class="muted">- - - ${esc(r.thanks)} - - -</p>
   </div></body></html>`;
@@ -151,7 +158,9 @@ export async function exportPdf(g: Group, t: Strings = en): Promise<void> {
   const html = summaryHtml(g, t);
   if (Platform.OS === 'web') {
     // expo-print ignores `html` on web and prints the app screen, so open the summary in a tab that prints itself.
-    const page = html.replace('</body>', '<script>onload = () => print()</script></body>');
+    const page = html
+      .replace('<head>', '<head><meta name="viewport" content="width=device-width, initial-scale=1">')
+      .replace('</body>', '<script>onload = () => print()</script></body>');
     window.open(URL.createObjectURL(new Blob([page], { type: 'text/html' })));
     return;
   }

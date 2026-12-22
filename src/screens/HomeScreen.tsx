@@ -2,17 +2,22 @@ import React from 'react';
 import { View } from 'react-native';
 import type { Nav } from '../../App';
 import { useLanguage } from '../i18n';
-import { categoryOf, formatMoney } from '../model';
+import { categoryOf, formatMoney, type Group } from '../model';
 import { groupStats, settleUp } from '../split';
 import { useStore } from '../store';
-import { Avatar, Button, Doodle, Logo, Muted, Receipt, Row, Screen, Squish, Stamp, T, s } from '../ui';
+import { Avatar, Button, Doodle, Logo, Muted, Receipt, Row, Screen, Squish, Stamp, SwipeToDelete, T, confirm, s } from '../ui';
 
 const tilts = [-1.2, 0.8, -0.4, 1.3, -0.9];
 
 export function HomeScreen({ nav }: { nav: Nav }) {
-  const { groups } = useStore();
+  const { groups, setGroups } = useStore();
   const { t, code } = useLanguage();
   const sorted = [...groups].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const remove = async (g: Group) => {
+    if (await confirm(t.groupEdit.deleteTitle, t.groupEdit.deleteMessage(g.name), t.common.delete, t.common.cancel))
+      setGroups((gs) => gs.filter((x) => x.id !== g.id));
+  };
 
   const languageButton = (
     <Squish onPress={() => nav.push({ name: 'language' })} label={t.language.title} style={[s.chip, { paddingVertical: 3 }]}>
@@ -33,7 +38,8 @@ export function HomeScreen({ nav }: { nav: Nav }) {
         const stats = groupStats(g);
         const settled = g.expenses.length > 0 && settleUp(stats.net).length === 0;
         return (
-          <Receipt key={g.id} tilt={tilts[i % tilts.length]} onPress={() => nav.push({ name: 'group', groupId: g.id })}>
+          <SwipeToDelete key={g.id} label={t.common.delete} closeLabel={t.common.cancel} onDelete={() => remove(g)}>
+          <Receipt tilt={tilts[i % tilts.length]} onPress={() => nav.push({ name: 'group', groupId: g.id })}>
             <Row>
               <T style={{ fontSize: 24, flex: 1 }} numberOfLines={1}>{g.name}</T>
               {settled ? <Stamp text={t.home.settledStamp} size={0.7} /> : null}
@@ -57,6 +63,7 @@ export function HomeScreen({ nav }: { nav: Nav }) {
               <T mono bold style={{ fontSize: 18 }}>{formatMoney(stats.total, g.homeCurrency)}</T>
             </Row>
           </Receipt>
+          </SwipeToDelete>
         );
       })}
     </Screen>
