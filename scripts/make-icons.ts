@@ -11,6 +11,7 @@ function png(file: string, svg: string, size: number) {
 }
 
 png('icon.png', logoSvg({ background: BRAND.yellow, padding: 30 }), 1024);
+png('../store/icon-512.png', logoSvg({ background: BRAND.yellow, padding: 30 }), 512); // Google Play listing
 png('favicon.png', logoSvg({ background: BRAND.yellow, padding: 8 }), 96);
 png('splash-icon.png', logoSvg({ padding: 10 }), 1024);
 // Android adaptive icon: the mark must sit inside the central safe zone.

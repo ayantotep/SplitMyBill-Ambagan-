@@ -192,7 +192,11 @@ export function Line({ label, amount, bold, color }: { label: React.ReactNode; a
   );
 }
 
-export const Dashes = () => <T mono style={{ color: colors.line, marginVertical: 6 }} numberOfLines={1}>{'- '.repeat(60)}</T>;
+export const Dashes = () => (
+  <Svg width="100%" height={2} style={{ marginVertical: 14 }}>
+    <Path d="M0 1 H2000" stroke={colors.line} strokeWidth={2} strokeDasharray="8 8" />
+  </Svg>
+);
 
 export function Avatar({ name, index, size = 30 }: { name: string; index: number; size?: number }) {
   const c = avatarInks[index % avatarInks.length];

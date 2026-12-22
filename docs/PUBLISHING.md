@@ -68,45 +68,31 @@ git push
    Start gathering friends/barkada with Android phones and Gmail addresses now.
    (Google changes these rules from time to time; the Console shows the current requirement.)
 
-### Step 2: Choose the app's permanent ID
-Android needs a unique package name that can **never change** after the first upload,
-e.g. `com.yourname.ambagan`. Add it to `app.json`:
-```json
-"android": {
-  "package": "com.yourname.ambagan",
-  ...
-}
-```
+### Step 2: Check the app's permanent ID
+It is set to `com.ayantotep.ambagan` in `app.json`. Change it there **before the first upload** if you
+want another one; after that it can never change.
 
-### Step 3: Build the Android app file (.aab) with Expo EAS
+### Step 3: Build the Android app with Expo EAS
+Build settings are in `eas.json`. Create a free account at https://expo.dev, then in the project folder:
 ```powershell
-npm install -g eas-cli
-eas login                    # create a free account at expo.dev if you don't have one
-eas build:configure          # creates eas.json
-eas build --platform android --profile production
+npx eas-cli login
+npx eas-cli init
+npx eas-cli build --platform android --profile preview
+npx eas-cli build --platform android --profile production
 ```
-The build runs on Expo's servers (10–30 min). When done, download the **.aab** file from the link it prints.
-EAS creates and stores the signing key for you. Don't lose access to the Expo account.
+- `init` links the project to your Expo account and adds a project ID to `app.json`; commit that change.
+- **preview** makes an **.apk** you can install directly on your own phone to try the real app.
+- **production** makes the **.aab** for Google Play.
+
+Say yes when asked to generate a new Android Keystore. Expo stores this signing key, so keep access to
+your Expo account.
 
 ### Step 4: Create the app in Play Console
-1. **Create app** → name "Ambagan", default language, App (not game), Free.
-   - "Free" here means free to download; the ₱120 Plus unlock is an in-app purchase, added later.
-2. Fill in **Dashboard → Set up your app**:
-   - **Privacy policy URL**: required. Ambagan keeps everything on the phone, so a short page
-     saying "Ambagan does not collect, store or share any personal data; all data stays on your
-     device" is enough. You can host it free with GitHub Pages.
-   - **App access**: all features available without login.
-   - **Ads**: no ads.
-   - **Content rating**: answer the questionnaire (utility/finance-type app, no sensitive content).
-   - **Target audience**: 18+ (simplest; avoids extra rules for children's apps).
-   - **Data safety**: "No data collected" and "No data shared".
-   - **Category**: Finance (or Travel & Local).
-3. **Store listing**:
-   - Short description (max 80 characters), e.g. "Split bills with friends. Offline, fair, and kanya-kanyang ambag."
-   - Full description (max 4000 characters).
-   - App icon 512×512 PNG: export from `assets/icon.png` (run `node scripts/make-icons.ts` and resize).
-   - Feature graphic 1024×500.
-   - At least 2 phone screenshots (take them from the app in an Android emulator or your phone).
+1. **Create app** → App (not game), Free. The Plus unlock is an in-app purchase, added later.
+2. Everything for the listing is in the [`store`](../store) folder. [`store/listing.md`](../store/listing.md)
+   has the texts to paste and the answers for each form; the icon, feature graphic and screenshots are beside it.
+3. The privacy policy is [`docs/privacy.md`](privacy.md). Use its GitHub address as the privacy policy URL.
+4. **Content rating**: answer the questionnaire yourself (utility-type app, no sensitive content).
 
 ### Step 5: Test, then publish
 1. **Testing → Internal testing**: upload the .aab, add your own Gmail, install from the link, try everything.
@@ -121,7 +107,6 @@ EAS creates and stores the signing key for you. Don't lose access to the Expo ac
 3. Add the purchase code to the app (e.g. with `react-native-iap` or RevenueCat). This still needs building.
 
 ### Each update after that
-1. Increase `"version"` in `app.json` (e.g. 1.0.0 → 1.0.1). EAS raises the build number automatically
-   if you set `"autoIncrement": true` in `eas.json`.
+1. Increase `"version"` in `app.json` (e.g. 1.0.0 → 1.0.1). EAS raises the build number automatically.
 2. `eas build --platform android --profile production`
 3. Upload the new .aab as a new release in Play Console (or use `eas submit --platform android`).
